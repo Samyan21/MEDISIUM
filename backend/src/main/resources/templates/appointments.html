@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Appointments · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('appointments')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">CARE TEAMS · SMART SCHEDULING</p><h1>Appointments</h1><p>Find available slots, coordinate visits and keep the daily queue moving.</p></div><div class="heading-actions"><a class="button button-primary" href="#new-appointment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Schedule visit</a></div></header>
+
+    <div class="scheduler-grid">
+        <section class="panel reveal">
+            <div class="panel-head"><div><span class="panel-kicker">SMART SCHEDULING</span><h2>Find the earliest opening</h2><p>Check the selected clinician’s schedule for a date.</p></div><span class="count-label">Slot finder</span></div>
+            <form th:action="@{/appointments/best-slot}" method="get" class="form-grid">
+                <div class="field"><label for="slot-doctor">Doctor</label><select id="slot-doctor" name="doctorId" required><option value="">Choose a doctor</option><option th:each="doctor : ${doctors}" th:value="${doctor.id}" th:text="${doctor.name + ' · ' + doctor.specialization}">Doctor · Specialty</option></select></div>
+                <div class="field"><label for="slot-date">Preferred date</label><input id="slot-date" type="date" name="appointmentDate" required></div>
+                <div class="field full"><div class="form-actions"><button type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Find an opening</button></div></div>
+            </form>
+            <div class="notice" th:if="${bestSlot}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Earliest opening with <strong th:text="${bestSlotDoctor}">Doctor</strong> on <strong th:text="${bestSlotDate}">date</strong> is <strong th:text="${bestSlot}">09:00</strong>. You can use this time in the visit form.</span></div>
+            <div class="notice notice--error" th:if="${error}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span th:text="${error}">Scheduling issue</span></div>
+        </section>
+
+        <section class="panel reveal reveal-delay-1" id="new-appointment">
+            <div class="panel-head"><div><span class="panel-kicker">NEW VISIT</span><h2>Schedule an appointment</h2><p>Choose a patient, clinician and requested time.</p></div><span class="count-label">Visit details</span></div>
+            <form th:action="${appointment.id == null} ? @{/appointments/add} : @{/appointments/update/{id}(id=${appointment.id})}" method="post">
+                <div class="form-grid">
+                    <div class="field"><label for="appointment-patient">Patient</label><select id="appointment-patient" name="patientId" required><option value="">Choose a patient</option><option th:each="patient : ${patients}" th:value="${patient.id}" th:selected="${appointment.patientId == patient.id}" th:text="${patient.name + ' (ID: ' + patient.id + ')'}">Patient</option></select></div>
+                    <div class="field"><label for="appointment-doctor">Doctor</label><select id="appointment-doctor" name="doctorId" required><option value="">Choose a doctor</option><option th:each="doctor : ${doctors}" th:value="${doctor.id}" th:selected="${appointment.doctorId == doctor.id}" th:text="${doctor.name + ' · ' + doctor.specialization}">Doctor · Specialty</option></select></div>
+                    <div class="field"><label for="appointment-date">Date</label><input id="appointment-date" type="date" name="appointmentDate" th:value="${appointment.appointmentDate}" required></div>
+                    <div class="field"><label for="appointment-time">Time</label><input id="appointment-time" type="time" name="appointmentTime" th:value="${appointment.appointmentTime}" required></div>
+                    <div class="field full"><label for="appointment-reason">Reason for visit</label><input id="appointment-reason" name="reason" th:value="${appointment.reason}" placeholder="Briefly describe the visit" required></div>
+                    <div class="field"><label for="appointment-priority">Priority</label><select id="appointment-priority" name="priority" required><option value="">Select priority</option><option value="Normal" th:selected="${appointment.priority == 'Normal'}">Normal</option><option value="Urgent" th:selected="${appointment.priority == 'Urgent'}">Urgent</option><option value="Emergency" th:selected="${appointment.priority == 'Emergency'}">Emergency</option></select></div>
+                    <div class="field"><label for="appointment-status">Status</label><select id="appointment-status" name="status" required><option value="">Select status</option><option value="Scheduled" th:selected="${appointment.id == null or appointment.status == 'Scheduled'}">Scheduled</option><option th:if="${appointment.id != null}" value="Completed" th:selected="${appointment.status == 'Completed'}">Completed</option><option th:if="${appointment.id != null}" value="Cancelled" th:selected="${appointment.status == 'Cancelled'}">Cancelled</option></select></div>
+                </div>
+                <div class="form-actions"><button type="submit" th:text="${appointment.id == null ? 'Create appointment' : 'Save changes'}">Create appointment</button><a class="button button-secondary" th:if="${appointment.id != null}" th:href="@{/appointments}">Cancel edit</a><p class="form-note">Overlapping clinician visits are checked automatically.</p></div>
+            </form>
+        </section>
+    </div>
+
+    <div class="notice notice--error" th:if="${param.error == 'linked'}" role="alert">This appointment has linked clinical or billing records and cannot be deleted.</div>
+    <div class="notice notice--error" th:if="${error}" role="alert" th:text="${error}"></div>
+    <section class="panel panel--flush reveal" id="appointment-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Appointment schedule</h2><p><span th:text="${#lists.size(appointments)}">0</span> visits in the queue</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#appointments-table" aria-label="Search appointment schedule" placeholder="Search appointments…"></label></div>
+        <p class="queue-disclaimer">Emergency and urgent visits are ordered ahead of normal visits. Estimated waits use slot duration as a guide and are not actual or clinically validated wait times.</p>
+        <div class="table-wrap"><table id="appointments-table"><thead><tr><th>Visit</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Priority</th><th>Status</th><th>Queue</th><th>Est. wait</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="appointment : ${appointments}" data-row><td class="table-id" th:text="${'#' + appointment.id}">#1</td><td class="table-primary" th:text="${'Patient #' + appointment.patientId}">Patient #1</td><td th:text="${'Doctor #' + appointment.doctorId}">Doctor #1</td><td th:text="${appointment.appointmentDate}">Date</td><td th:text="${appointment.appointmentTime}">Time</td><td th:text="${appointment.reason}">Consultation</td><td><span class="priority" th:text="${appointment.priority}">Normal</span></td><td><span class="status" th:text="${appointment.status}">Scheduled</span></td><td class="queue" th:text="${appointment.queuePosition == null ? '—' : appointment.queuePosition}">1</td><td class="wait" th:text="${appointment.estimatedWaitTime == null ? '—' : appointment.estimatedWaitTime + ' min'}">0 min</td><td><div class="table-actions"><a class="button button-link" th:href="@{/appointments(edit=${appointment.id})}">Edit</a><form th:if="${appointment.status == null or !#strings.equalsIgnoreCase(appointment.status, 'Cancelled')}" th:action="@{/appointments/cancel/{id}(id=${appointment.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Cancel this appointment?')">Cancel</button></form><form th:action="@{/appointments/delete/{id}(id=${appointment.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Permanently delete this appointment?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(appointments)}"><td colspan="11"><div class="empty-state"><div><strong>No appointments scheduled</strong><span>Use smart scheduling to find a clinician’s earliest opening.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Smart appointment scheduling</span><a href="#new-appointment">Schedule a visit</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>

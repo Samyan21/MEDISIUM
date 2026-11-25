@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Patients · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('patients')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">CARE TEAMS · PATIENT REGISTRY</p><h1>Patients</h1><p>Keep patient profiles organized and easy to find across the care journey.</p></div><div class="heading-actions"><a class="button button-primary" href="#patient-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Register patient</a></div></header>
+    <div class="notice notice--error" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <section class="panel reveal" id="patient-form">
+        <div class="panel-head"><div><span class="panel-kicker">PATIENT PROFILE</span><h2 th:text="${patient.id == null ? 'Register a patient' : 'Update patient profile'}">Register a patient</h2><p>Contact and demographic details for the hospital registry.</p></div><span class="count-label">Secure record</span></div>
+        <form th:action="${patient.id == null} ? @{/patients/add} : @{/patients/update/{id}(id=${patient.id})}" method="post">
+            <div class="form-grid form-grid--three">
+                <div class="field"><label for="patient-name">Full name</label><input id="patient-name" name="name" th:value="${patient.name}" placeholder="e.g. Asha Mehta" required></div>
+                <div class="field"><label for="patient-age">Age</label><input id="patient-age" name="age" type="number" min="0" max="130" th:value="${patient.id == null ? null : patient.age}" placeholder="Age in years" required></div>
+                <div class="field"><label for="patient-gender">Gender</label><select id="patient-gender" name="gender" required><option value="">Select gender</option><option value="Male" th:selected="${patient.gender == 'Male'}">Male</option><option value="Female" th:selected="${patient.gender == 'Female'}">Female</option><option value="Other" th:selected="${patient.gender == 'Other'}">Other</option></select></div>
+                <div class="field"><label for="patient-blood">Blood group <span class="optional">· optional</span></label><select id="patient-blood" name="bloodGroup"><option value="">Select blood group</option><option value="A+" th:selected="${patient.bloodGroup == 'A+'}">A+</option><option value="A-" th:selected="${patient.bloodGroup == 'A-'}">A−</option><option value="B+" th:selected="${patient.bloodGroup == 'B+'}">B+</option><option value="B-" th:selected="${patient.bloodGroup == 'B-'}">B−</option><option value="AB+" th:selected="${patient.bloodGroup == 'AB+'}">AB+</option><option value="AB-" th:selected="${patient.bloodGroup == 'AB-'}">AB−</option><option value="O+" th:selected="${patient.bloodGroup == 'O+'}">O+</option><option value="O-" th:selected="${patient.bloodGroup == 'O-'}">O−</option></select></div>
+                <div class="field"><label for="patient-phone">Phone number</label><input id="patient-phone" name="phone" type="tel" th:value="${patient.phone}" placeholder="+91 00000 00000" required></div>
+                <div class="field"><label for="patient-email">Email address</label><input id="patient-email" name="email" type="email" th:value="${patient.email}" placeholder="name@example.com"></div>
+                <div class="field full"><label for="patient-address">Address <span class="optional">· optional</span></label><textarea id="patient-address" name="address" th:text="${patient.address}" placeholder="Street, city and postal code"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" th:text="${patient.id == null ? 'Register patient' : 'Save changes'}">Register patient</button><a class="button button-secondary" th:if="${patient.id != null}" th:href="@{/patients}">Cancel</a><p class="form-note">Patient information is handled by your hospital workspace.</p></div>
+        </form>
+    </section>
+    <section class="panel panel--flush reveal" id="patient-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Patient directory</h2><p><span th:text="${#lists.size(patients)}">0</span> profiles</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#patients-table" aria-label="Search patient directory" placeholder="Search patients…"></label></div>
+        <div class="table-wrap"><table id="patients-table"><thead><tr><th>ID</th><th>Patient</th><th>Age</th><th>Gender</th><th>Blood group</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="patient : ${patients}" data-row><td class="table-id" th:text="${'#' + patient.id}">#1</td><td class="table-primary" th:text="${patient.name}">Patient name</td><td th:text="${patient.age}">0</td><td th:text="${patient.gender}">—</td><td><span class="count-label" th:text="${patient.bloodGroup}">—</span></td><td th:text="${patient.phone}">—</td><td th:text="${patient.email}">—</td><td><div class="table-actions"><a class="button button-link" th:href="@{/patients(edit=${patient.id})}">Edit</a><form th:action="@{/patients/delete/{id}(id=${patient.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Delete this patient?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(patients)}"><td colspan="8"><div class="empty-state"><div><strong>No patient profiles yet</strong><span>Register a patient to begin building the directory.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Patient registry</span><a href="#patient-form">Back to patient form</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>

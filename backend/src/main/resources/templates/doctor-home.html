@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Doctor workspace · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="patient-page">
+<main class="patient-shell">
+    <header class="patient-topbar">
+        <a class="login-brand" th:href="@{/doctor/home}" aria-label="MediSium doctor home">
+            <span class="brand__mark" aria-hidden="true">+</span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Doctor workspace</span></span>
+        </a>
+        <div class="patient-topbar__account"><span>Signed in as <strong th:text="${doctorName}">Doctor</strong></span><form th:action="@{/logout}" method="post"><button class="button button-secondary" type="submit">Sign out</button></form></div>
+    </header>
+
+    <section class="patient-hero reveal">
+        <div class="patient-hero__copy">
+            <p class="eyebrow">CLINICAL WORKSPACE</p>
+            <h1 th:text="${'Welcome, ' + doctorName}">Welcome, Doctor</h1>
+            <p>Review your assigned appointments and update consultation progress for your patients.</p>
+        </div>
+        <div class="patient-hero__visual" aria-hidden="true"><div class="patient-hero__orbit patient-hero__orbit--one"></div><div class="patient-hero__orbit patient-hero__orbit--two"></div><div class="patient-hero__cross">+</div><div class="patient-hero__status"><span class="patient-status-dot"></span><span><strong>Assigned care</strong><small>Only your linked profile is shown</small></span></div></div>
+    </section>
+
+    <section class="patient-content">
+        <header class="patient-section-heading reveal"><div><p class="eyebrow">YOUR SCHEDULE</p><h2>Appointments and queue</h2><p>Queue positions and estimated waits refresh when you reload this page.</p></div></header>
+        <div class="notice patient-demo-note reveal" th:if="${param.error}" role="alert">The appointment could not be updated. Confirm it is assigned to you and in the correct status.</div>
+        <div class="notice patient-demo-note reveal" th:if="${param.notice}" role="status" th:text="${param.notice[0] == 'started' ? 'Consultation started.' : 'Consultation completed.'}"></div>
+        <div class="patient-demo-note patient-demo-note--plain reveal" th:if="${!doctorLinked}"><span class="patient-demo-note__icon">i</span><p><strong>Doctor profile link needed</strong><br>Hospital staff must set the same email on your sign-in account and doctor record before your schedule appears here.</p></div>
+
+        <div th:if="${assignedAppointments.isEmpty()}" class="empty-state"><p>No upcoming assigned appointments.</p></div>
+        <div class="appointment-list" th:if="${!assignedAppointments.isEmpty()}">
+            <article class="appointment-card reveal" th:each="appointment : ${assignedAppointments}">
+                <div class="appointment-card__header">
+                    <h3 th:text="${appointment.appointmentDate + ' · ' + appointment.appointmentTime}">Appointment time</h3>
+                    <span class="appointment-status" th:text="${appointment.status}">Status</span>
+                </div>
+                <div class="appointment-card__details">
+                    <div class="appointment-info"><p><strong>Patient ID:</strong> <span th:text="${appointment.patientId}">1</span></p><p><strong>Reason:</strong> <span th:text="${appointment.reason}">Visit</span></p><p><strong>Priority:</strong> <span th:text="${appointment.priority}">Normal</span></p></div>
+                    <div class="queue-info" th:if="${appointment.queuePosition != null}"><strong>Queue position:</strong> <span th:text="${appointment.queuePosition}">1</span><br><strong>Estimated wait:</strong> <span th:text="${appointment.estimatedWaitTime}">0</span> minutes</div>
+                </div>
+                <div class="appointment-card__actions">
+                    <form th:if="${appointment.status == 'Checked In'}" th:action="@{/doctor/appointments/{id}/start(id=${appointment.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="button button-primary">Start consultation</button>
+                    </form>
+                    <form th:if="${appointment.status == 'In Consultation'}" th:action="@{/doctor/appointments/{id}/complete(id=${appointment.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="button button-secondary">Complete consultation</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="patient-content">
+        <header class="patient-section-heading reveal"><div><p class="eyebrow">YOUR CLINICAL NOTES</p><h2>Records and prescriptions</h2><p>Records attached to your doctor profile.</p></div></header>
+        <div class="patient-actions">
+            <article class="patient-action-card reveal"><span class="panel-kicker">MEDICAL RECORDS</span><h3>Visit notes</h3>
+                <div th:if="${medicalRecords.isEmpty()}" class="empty-state"><p>No records are available.</p></div>
+                <div th:each="record : ${medicalRecords}" class="patient-record-item"><strong th:text="${record.diagnosis}">Diagnosis</strong><p th:text="${record.symptoms}">Symptoms</p><p th:text="${record.treatment}">Treatment</p></div>
+            </article>
+            <article class="patient-action-card reveal reveal-delay-1"><span class="panel-kicker">PRESCRIPTIONS</span><h3>Medication plans</h3>
+                <div th:if="${prescriptions.isEmpty()}" class="empty-state"><p>No prescriptions are available.</p></div>
+                <div th:each="prescription : ${prescriptions}" class="patient-record-item"><strong th:text="${prescription.medicineName}">Medicine</strong><p th:text="${prescription.dosage + ' · ' + prescription.frequency + ' · ' + prescription.duration}">Dosage</p><p th:text="${prescription.instructions}">Instructions</p></div>
+            </article>
+        </div>
+    </section>
+    <footer class="patient-footer"><span>MediSium · Doctor workspace</span><a th:href="@{/login}">Switch account</a></footer>
+</main>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

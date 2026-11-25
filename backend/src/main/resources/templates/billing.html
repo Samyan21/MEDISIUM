@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Billing · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('billing')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">FINANCE · PATIENT ACCOUNTS</p><h1>Billing</h1><p>Create invoices, review charge breakdowns and keep payment status up to date.</p></div><div class="heading-actions"><a class="button button-primary" href="#bill-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create bill</a></div></header>
+    <section class="panel reveal" id="bill-form">
+        <div class="panel-head"><div><span class="panel-kicker">PATIENT ACCOUNT</span><h2 th:text="${bill.id == null ? 'Create a bill' : 'Update bill'}">Create a bill</h2><p>Connect the bill to a registered patient and appointment.</p></div><span class="count-label">INR · ₹</span></div>
+        <div class="notice notice--error" th:if="${error}" role="alert" th:text="${error}"></div>
+        <form th:action="${bill.id == null} ? @{/billing/add} : @{/billing/update/{id}(id=${bill.id})}" method="post" data-bill-total>
+            <div class="form-grid form-grid--three">
+                <div class="field"><label for="bill-patient">Patient</label><select id="bill-patient" name="patientId" required><option value="">Choose a patient</option><option th:each="patient : ${patients}" th:value="${patient.id}" th:selected="${bill.patientId == patient.id}" th:text="${patient.name + ' (ID: ' + patient.id + ')'}">Patient</option></select></div>
+                <div class="field"><label for="bill-appointment">Appointment</label><select id="bill-appointment" name="appointmentId" required><option value="">Choose an appointment</option><option th:each="appointment : ${appointments}" th:value="${appointment.id}" th:selected="${bill.appointmentId == appointment.id}" th:text="${'Visit #' + appointment.id + ' · ' + appointment.appointmentDate + ' ' + appointment.appointmentTime}">Appointment</option></select></div>
+                <div class="field"><label for="bill-consultation">Consultation fee</label><input id="bill-consultation" type="number" name="consultationFee" data-bill-charge min="0" step="0.01" th:value="${bill.consultationFee}" placeholder="0.00" required></div>
+                <div class="field"><label for="bill-medicine">Medicine charges</label><input id="bill-medicine" type="number" name="medicineCharges" data-bill-charge min="0" step="0.01" th:value="${bill.medicineCharges}" placeholder="0.00" required></div>
+                <div class="field"><label for="bill-other">Other charges</label><input id="bill-other" type="number" name="otherCharges" data-bill-charge min="0" step="0.01" th:value="${bill.otherCharges}" placeholder="0.00" required></div>
+                <div class="field"><label for="bill-status">Payment status</label><select id="bill-status" name="paymentStatus" required><option value="">Select payment status</option><option value="Pending" th:selected="${bill.paymentStatus == 'Pending'}">Pending</option><option value="Paid" th:selected="${bill.paymentStatus == 'Paid'}">Paid</option><option value="Partially Paid" th:selected="${bill.paymentStatus == 'Partially Paid'}">Partially paid</option></select></div>
+                <div class="field"><label for="bill-method">Payment method</label><select id="bill-method" name="paymentMethod" required><option value="">Select payment method</option><option value="Cash" th:selected="${bill.paymentMethod == 'Cash'}">Cash</option><option value="Card" th:selected="${bill.paymentMethod == 'Card'}">Card</option><option value="UPI" th:selected="${bill.paymentMethod == 'UPI'}">UPI</option><option value="Insurance" th:selected="${bill.paymentMethod == 'Insurance'}">Insurance</option></select></div>
+            </div>
+            <div class="bill-total"><span><span class="panel-kicker">ESTIMATED TOTAL</span><strong>Consultation + medicine + other charges</strong></span><output data-bill-total-value aria-live="polite">₹0.00</output></div>
+            <div class="form-actions"><button type="submit" th:text="${bill.id == null ? 'Generate bill' : 'Save changes'}">Generate bill</button><a class="button button-secondary" th:if="${bill.id != null}" th:href="@{/billing}">Cancel</a><p class="form-note">The final total is calculated by the billing service.</p></div>
+        </form>
+    </section>
+    <section class="panel panel--flush reveal" id="bill-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Billing history</h2><p><span th:text="${#lists.size(bills)}">0</span> invoices</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#billing-table" aria-label="Search billing history" placeholder="Search invoices…"></label></div>
+        <div class="table-wrap"><table id="billing-table"><thead><tr><th>Invoice</th><th>Patient</th><th>Appointment</th><th>Consultation</th><th>Medicine</th><th>Other</th><th>Total</th><th>Payment status</th><th>Method</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="bill : ${bills}" data-row><td class="table-id" th:text="${'#' + bill.id}">#1</td><td class="table-primary" th:text="${'Patient #' + bill.patientId}">Patient #1</td><td th:text="${'Visit #' + bill.appointmentId}">Visit #1</td><td th:text="${'₹ ' + bill.consultationFee}">₹ 0</td><td th:text="${'₹ ' + bill.medicineCharges}">₹ 0</td><td th:text="${'₹ ' + bill.otherCharges}">₹ 0</td><td class="table-primary" th:text="${'₹ ' + bill.totalAmount}">₹ 0</td><td><span class="paid" th:text="${bill.paymentStatus}">Pending</span></td><td th:text="${bill.paymentMethod}">—</td><td><div class="table-actions"><a class="button button-link" th:href="@{/billing(edit=${bill.id})}">Edit</a><form th:action="@{/billing/delete/{id}(id=${bill.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Delete this bill?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(bills)}"><td colspan="10"><div class="empty-state"><div><strong>No bills created yet</strong><span>Generate a bill from a patient appointment to see it here.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Billing and payments</span><a href="#bill-form">Create a bill</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>

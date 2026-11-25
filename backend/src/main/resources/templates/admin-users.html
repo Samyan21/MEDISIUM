@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>MediSium · Account access</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('users')}"></div>
+<div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame">
+    <div th:replace="~{fragments/navigation :: topbar}"></div>
+    <main class="main">
+        <header class="page-heading reveal"><div><p class="eyebrow">SYSTEM ADMINISTRATION</p><h1>Account access</h1><p>Create persistent staff and patient accounts, assign a role, or suspend access.</p></div></header>
+        <div class="notice" th:if="${accountMessage}" role="status" th:text="${accountMessage}"></div>
+        <div class="notice notice--error" th:if="${accountError}" role="alert" th:text="${accountError}"></div>
+        <div class="dashboard-grid">
+            <section class="panel reveal">
+                <div class="panel-head"><div><span class="panel-kicker">NEW ACCOUNT</span><h2>Add a user</h2><p>Passwords need 12+ characters, upper and lower case, and a number.</p></div></div>
+                <form class="form-grid" th:action="@{/admin/users}" method="post">
+                    <div class="field"><label for="account-username">Username</label><input id="account-username" name="username" minlength="3" maxlength="80" autocomplete="off" required></div>
+                    <div class="field"><label for="account-email">Email for verification codes</label><input id="account-email" name="email" type="email" maxlength="254" autocomplete="email"></div>
+                    <div class="field"><label for="account-role">Role</label><select id="account-role" name="role" required><option value="">Select a role</option><option th:each="role : ${roles}" th:value="${role}" th:text="${#strings.capitalize(#strings.toLowerCase(role.name()))}">Doctor</option></select></div>
+                    <div class="field"><label for="account-password">Temporary password</label><input id="account-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></div>
+                    <div class="field full"><button class="button button-primary" type="submit">Create account</button></div>
+                </form>
+            </section>
+            <section class="panel panel--flush reveal reveal-delay-1">
+                <div class="table-toolbar"><div class="table-toolbar__title"><h2>Registered accounts</h2><p><span th:text="${#lists.size(accounts)}">0</span> accounts · passwords are never shown</p></div></div>
+                <div class="table-wrap"><table><thead><tr><th>Username</th><th>Account details</th><th>State</th><th>Access</th></tr></thead>
+                    <tbody><tr th:each="account : ${accounts}"><td><strong th:text="${account.username}">admin</strong><br><span class="status" th:text="${account.role}">admin</span></td><td>
+                        <form class="form-grid" th:action="@{/admin/users/{id}(id=${account.id})}" method="post">
+                            <div class="field"><label th:for="${'email-' + account.id}">Verification email</label><input th:id="${'email-' + account.id}" name="email" type="email" maxlength="254" th:value="${account.email}" placeholder="name@example.com"></div>
+                            <div class="field"><label th:for="${'role-' + account.id}">Role</label><select th:id="${'role-' + account.id}" name="role" required><option th:each="role : ${roles}" th:value="${role}" th:selected="${#strings.toLowerCase(role.name()) == account.role}" th:text="${#strings.capitalize(#strings.toLowerCase(role.name()))}">Doctor</option></select></div>
+                            <div class="field"><label th:for="${'password-' + account.id}">Reset password</label><input th:id="${'password-' + account.id}" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Leave blank to keep current"></div>
+                            <div class="field"><button class="button button-secondary" type="submit">Save details</button></div>
+                        </form>
+                    </td><td th:text="${account.enabled ? 'Enabled' : 'Disabled'}">Enabled</td><td><form th:action="@{/admin/users/{id}/enabled(id=${account.id})}" method="post"><input type="hidden" name="enabled" th:value="${!account.enabled}"><button class="button button-secondary" type="submit" th:text="${account.enabled ? 'Disable' : 'Enable'}">Disable</button></form></td></tr>
+                    <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="4" class="empty-message">No accounts have been created.</td></tr></tbody>
+                </table></div>
+            </section>
+        </div>
+        <footer class="page-footer"><span>MediSium · Access is limited to administrators.</span><a th:href="@{/dashboard}">Return to dashboard</a></footer>
+    </main>
+</div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body>
+</html>

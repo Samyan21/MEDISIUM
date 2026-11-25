@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Access Denied · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="error-page">
+<main class="error-shell">
+    <div class="error-card reveal">
+        <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5M12 16h.01"/></svg>
+        </div>
+        <h1>403</h1>
+        <h2>Access Denied</h2>
+        <p class="error-message">You don't have permission to access this page.</p>
+        <p class="error-hint">This area is restricted to authorized personnel only. Please contact your administrator if you believe this is an error.</p>
+        <div class="error-actions">
+            <a class="button button-primary" th:href="@{/dashboard}">Go to Dashboard</a>
+            <a class="button button-secondary" th:href="@{/patient/home}">Patient Space</a>
+            <a class="button button-secondary" th:href="@{/doctor/home}">Doctor Space</a>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button class="button button-secondary" type="submit">Sign Out</button>
+            </form>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Sign in Â· MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/login.js}" defer></script>
+</head>
+<body class="login-page">
+<main class="login-layout">
+    <section class="login-scene" aria-label="MediSium introduction">
+        <svg class="banyan-art" viewBox="0 0 620 520" fill="none" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="bark" x1="292" y1="160" x2="332" y2="520" gradientUnits="userSpaceOnUse"><stop stop-color="#d3d5a0"/><stop offset="1" stop-color="#a5a875"/></linearGradient>
+                <radialGradient id="canopy" cx="0" cy="0" r="1" gradientTransform="matrix(254 194 -191 251 314 174)" gradientUnits="userSpaceOnUse"><stop stop-color="#d3dda6"/><stop offset="1" stop-color="#8fa276"/></radialGradient>
+            </defs>
+            <ellipse cx="317" cy="495" rx="245" ry="23" fill="#122e24" fill-opacity=".34"/>
+            <g class="banyan-canopy" fill="url(#canopy)">
+                <ellipse cx="191" cy="174" rx="112" ry="95"/><ellipse cx="278" cy="125" rx="125" ry="102"/>
+                <ellipse cx="391" cy="151" rx="133" ry="102"/><ellipse cx="465" cy="218" rx="96" ry="81"/>
+                <ellipse cx="142" cy="244" rx="91" ry="76"/><ellipse cx="302" cy="213" rx="150" ry="110"/>
+            </g>
+            <g class="banyan-branches" stroke="url(#bark)" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke-width="29" d="M313 494c-3-63 8-120-1-183-8-62-1-123 12-177m-9 194c-48-38-104-60-170-79m169 47c50-42 101-71 170-84m-166-34c-28-36-61-62-98-78m106 44c28-42 61-69 102-83"/>
+                <path stroke-width="12" d="M233 170c-1 68 14 114 8 167m-92-55c9 59 24 102 49 133m256-201c-12 68-35 115-47 167m-286-96c20 65 56 107 91 147m293-226c-19 67-52 112-80 161"/>
+                <path stroke-width="8" d="M313 481c-42 12-73 10-112 4m114-4c42 14 79 14 123 4m-127 1c-13-20-29-32-52-41m56 41c19-23 39-37 65-48"/>
+            </g>
+            <g class="banyan-leaves" fill="#e0e5b7" fill-opacity=".88">
+                <circle cx="92" cy="186" r="5"/><circle cx="116" cy="139" r="4"/><circle cx="174" cy="84" r="5"/>
+                <circle cx="225" cy="70" r="4"/><circle cx="303" cy="52" r="5"/><circle cx="365" cy="74" r="4"/>
+                <circle cx="423" cy="96" r="5"/><circle cx="490" cy="143" r="4"/><circle cx="524" cy="205" r="5"/>
+                <circle cx="442" cy="252" r="4"/><circle cx="363" cy="286" r="5"/><circle cx="262" cy="269" r="4"/>
+            </g>
+        </svg>
+        <a class="login-brand" th:href="@{/login}" aria-label="MediSium sign in">
+            <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Connected care</span></span>
+        </a>
+        <div class="login-scene__copy">
+            <p class="eyebrow">CARE, CONNECTED</p>
+            <h1>Better care<br>starts together.</h1>
+            <p>One thoughtful place for hospital teams to coordinate care and for patients to reach the support they need.</p>
+            <div class="login-scene__points"><span>Hospital operations</span><span>Patient access</span><span>Emergency support</span></div>
+        </div>
+        <div class="login-scene__foot">MediSium Â· Care, coordinated.</div>
+    </section>
+
+    <section class="login-form-side" aria-label="Sign in" id="loginFormSection">
+        <div class="login-card">
+            <span class="login-card__tag">SECURE ACCESS</span>
+            <h2>Welcome to MediSium</h2>
+            <p class="login-card__intro">Choose the space that matches your account.</p>
+
+            <div class="login-modes" role="group" aria-label="Choose your sign-in option">
+                <button class="login-mode is-active" type="button" data-login-choice="hospital" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg>
+                    <span><strong>Hospital</strong><small>Admin &amp; care teams</small></span>
+                </button>
+                <button class="login-mode" type="button" data-login-choice="patient" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M19 8h3M20.5 6.5v3"/></svg>
+                    <span><strong>Patient</strong><small>Consumer access</small></span>
+                </button>
+            </div>
+
+            <div class="notice notice--error login-message" th:if="${param.error}" role="alert">
+                <span>Sign-in failed for this space. Check your account details and selected login option.</span>
+            </div>
+            <div class="notice notice--error login-message" th:if="${param.otpUnavailable}" role="alert">
+                <span>Verification-code delivery is not configured. For local development, enable the documented console delivery setting.</span>
+            </div>
+            <div class="notice notice--error login-message" th:if="${param.otpExpired}" role="alert">
+                <span>Your verification expired or reached its attempt limit. Sign in again to request a new code.</span>
+            </div>
+            <div class="notice login-message" th:if="${param.logout}" role="status"><span>You have been signed out successfully.</span></div>
+            <div class="notice login-message" th:if="${passwordReset}" role="status"><span>Your password has been changed. Sign in with the new password.</span></div>
+
+            <form class="login-form" th:action="@{/login}" method="post">
+                <input type="hidden" id="loginMode" name="loginMode" th:value="${loginMode} ?: 'hospital'">
+                <div class="field"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" placeholder="Enter your hospital username" required autofocus></div>
+                <div class="field"><label for="password">Password</label><div class="password-input-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button></div><a class="forgot-password-link" th:href="@{/forgot-password}">Forgot password?</a></div>
+                <button type="submit" id="loginSubmit"><span data-login-submit-label aria-live="polite">Continue to hospital</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </form>
+            <div class="account-links">
+                <a th:href="@{/register?accountType=hospital}" class="create-account-link" data-create-account-link>Sign up as hospital</a>
+            </div>
+            <p class="login-secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg><span data-login-note>Hospital team access is protected.</span></p>
+            <div class="login-footer">
+                <span>MediSium Â· Secure care, in one place.</span>
+                <span class="login-watermark">Created by <strong>Vadlamudi Samyan</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-form-side" aria-label="Create account" id="registerFormSection" style="display: none;">
+        <div class="login-card">
+            <span class="login-card__tag">NEW ACCOUNT</span>
+            <h2>Create account</h2>
+            <p class="login-card__intro">Select your account type to begin.</p>
+
+            <div class="login-modes" role="group" aria-label="Choose your account type">
+                <button class="login-mode" type="button" data-account-type="patient" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M19 8h3M20.5 6.5v3"/></svg>
+                    <span><strong>Patient</strong><small>Consumer access</small></span>
+                </button>
+                <button class="login-mode is-active" type="button" data-account-type="hospital" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg>
+                    <span><strong>Hospital</strong><small>Admin &amp; care teams</small></span>
+                </button>
+            </div>
+
+            <div class="notice notice--error login-message" th:if="${param.error}" role="alert">
+                <span>Registration failed. Please check your details and try again.</span>
+            </div>
+
+            <form class="login-form" id="registerForm" th:action="@{/register}" method="post">
+                <input type="hidden" id="accountType" name="accountType" value="patient">
+                <div class="field">
+                    <label for="fullName">Full name</label>
+                    <input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Enter your full name" required>
+                </div>
+                <div class="field">
+                    <label for="identifier">Email or mobile number</label>
+                    <input id="identifier" name="identifier" type="text" autocomplete="email" placeholder="Enter your email or mobile number" required>
+                </div>
+                <div class="field"><label for="password">Password</label><div class="password-input-wrap"><input id="password" name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" required><button class="password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button></div></div>
+                <div class="field"><label for="confirmPassword">Confirm password</label><div class="password-input-wrap"><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Confirm your password" required><button class="password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button></div></div>
+                <div class="field consent-field">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">I agree to the <a th:href="@{/terms}">Terms of Service</a> and <a th:href="@{/privacy}">Privacy Policy</a></label>
+                </div>
+                <button type="submit" id="registerSubmit"><span data-register-submit-label aria-live="polite">Continue</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </form>
+            <p class="login-secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg><span data-login-note>Your information is protected.</span></p>
+            <div class="login-footer">
+                <div class="account-links">
+                    <a th:href="@{/login}" class="sign-in-link">Already have an account? Sign in</a>
+                </div>
+                <span class="login-watermark">Created by <strong>Vadlamudi Samyan</span></span>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
+

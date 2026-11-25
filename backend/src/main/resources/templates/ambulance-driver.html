@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>MediSium · Driver location sharing</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('ambulances')}"></div>
+<div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame">
+    <div th:replace="~{fragments/navigation :: topbar}"></div>
+    <main class="main" data-ambulance-driver-page th:attr="data-request-id=${requestId}">
+        <header class="page-heading reveal"><div><p class="eyebrow">AMBULANCE UNIT · <span th:text="${ambulanceCode ?: 'ASSIGNED'}">MED-04</span></p><h1>Share live location</h1><p>Use the ambulance device. Keep this page open while responding so the hospital can see your current GPS position.</p></div></header>
+        <section class="panel panel--driver reveal"><span class="driver-share-indicator" data-driver-indicator></span><h2 data-driver-state>Location sharing is off</h2><p data-driver-message>Start sharing to stream GPS updates to the hospital dispatch board.</p><div class="driver-share-actions"><button class="button button-primary" type="button" data-start-location>Start live location</button><button class="button button-secondary" type="button" data-stop-location disabled>Stop sharing</button></div><div class="dispatch-feedback" role="status" aria-live="polite" data-driver-feedback></div></section>
+        <section class="panel reveal"><div class="panel-head"><div><span class="panel-kicker">DEVICE LOCATION</span><h2>Current GPS fix</h2><p>Location sharing works while this page is open and the browser grants location access.</p></div></div><div class="ambulance-map" id="driver-map" aria-label="Map showing the ambulance device location"></div></section>
+        <footer class="page-footer"><span>MediSium · Driver location sharing</span><a th:href="@{/ambulances}">Back to dispatch</a></footer>
+    </main>
+</div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script th:src="@{/js/ambulance.js}" defer></script>
+</body>
+</html>

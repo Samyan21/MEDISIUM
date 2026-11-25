@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Medical records · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('records')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">CLINICAL · PATIENT HISTORY</p><h1>Medical records</h1><p>Capture diagnoses, symptoms and treatment notes alongside each patient visit.</p></div><div class="heading-actions"><a class="button button-primary" href="#record-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New medical record</a></div></header>
+    <section class="panel reveal" id="record-form">
+        <div class="panel-head"><div><span class="panel-kicker">CLINICAL DOCUMENTATION</span><h2 th:text="${medicalRecord.id == null ? 'Create a medical record' : 'Update medical record'}">Create a medical record</h2><p>Link the clinical note to its patient, doctor and appointment.</p></div><span class="count-label">Visit history</span></div>
+        <form th:action="${medicalRecord.id == null} ? @{/medical-records/add} : @{/medical-records/update/{id}(id=${medicalRecord.id})}" method="post">
+            <div class="form-grid form-grid--three">
+                <div class="field"><label for="record-patient">Patient</label><select id="record-patient" name="patientId" required><option value="">Choose a patient</option><option th:each="patient : ${patients}" th:value="${patient.id}" th:selected="${medicalRecord.patientId == patient.id}" th:text="${patient.name + ' (ID: ' + patient.id + ')'}">Patient</option></select></div>
+                <div class="field"><label for="record-doctor">Doctor</label><select id="record-doctor" name="doctorId" required><option value="">Choose a doctor</option><option th:each="doctor : ${doctors}" th:value="${doctor.id}" th:selected="${medicalRecord.doctorId == doctor.id}" th:text="${doctor.name + ' · ' + doctor.specialization}">Doctor · Specialty</option></select></div>
+                <div class="field"><label for="record-appointment">Appointment</label><select id="record-appointment" name="appointmentId" required><option value="">Choose an appointment</option><option th:each="appointment : ${appointments}" th:value="${appointment.id}" th:selected="${medicalRecord.appointmentId == appointment.id}" th:text="${'Appointment #' + appointment.id + ' · ' + appointment.appointmentDate + ' ' + appointment.appointmentTime}">Appointment</option></select></div>
+                <div class="field"><label for="record-diagnosis">Diagnosis</label><input id="record-diagnosis" name="diagnosis" th:value="${medicalRecord.diagnosis}" placeholder="Primary diagnosis" required></div>
+                <div class="field"><label for="record-symptoms">Symptoms</label><input id="record-symptoms" name="symptoms" th:value="${medicalRecord.symptoms}" placeholder="Reported symptoms" required></div>
+                <div class="field full"><label for="record-treatment">Treatment plan</label><textarea id="record-treatment" name="treatment" th:text="${medicalRecord.treatment}" placeholder="Treatment, recommendations and follow-up"></textarea></div>
+                <div class="field full"><label for="record-notes">Additional notes <span class="optional">· optional</span></label><textarea id="record-notes" name="notes" th:text="${medicalRecord.notes}" placeholder="Additional clinical context"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" th:text="${medicalRecord.id == null ? 'Save medical record' : 'Save changes'}">Save medical record</button><a class="button button-secondary" th:if="${medicalRecord.id != null}" th:href="@{/medical-records}">Cancel</a><p class="form-note">Notes are linked to the selected visit.</p></div>
+        </form>
+    </section>
+    <section class="panel panel--flush reveal" id="record-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Clinical history</h2><p><span th:text="${#lists.size(medicalRecords)}">0</span> records</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#records-table" aria-label="Search medical records" placeholder="Search clinical history…"></label></div>
+        <div class="table-wrap"><table id="records-table"><thead><tr><th>Record</th><th>Patient</th><th>Doctor</th><th>Visit</th><th>Diagnosis</th><th>Symptoms</th><th>Treatment</th><th>Notes</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="record : ${medicalRecords}" data-row><td class="table-id" th:text="${'#' + record.id}">#1</td><td th:text="${'Patient #' + record.patientId}">Patient #1</td><td th:text="${'Doctor #' + record.doctorId}">Doctor #1</td><td th:text="${'Visit #' + record.appointmentId}">Visit #1</td><td class="table-primary" th:text="${record.diagnosis}">Diagnosis</td><td th:text="${record.symptoms}">Symptoms</td><td th:text="${record.treatment}">Treatment</td><td th:text="${record.notes}">—</td><td><div class="table-actions"><a class="button button-link" th:href="@{/medical-records(edit=${record.id})}">Edit</a><form th:action="@{/medical-records/delete/{id}(id=${record.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Delete this medical record?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(medicalRecords)}"><td colspan="9"><div class="empty-state"><div><strong>No clinical records yet</strong><span>Document a visit to begin a patient’s medical history.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Clinical history</span><a href="#record-form">Create a medical record</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>

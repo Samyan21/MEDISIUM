@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Departments · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="patient-page">
+<main class="patient-shell">
+    <header class="patient-topbar">
+        <a class="login-brand" th:href="@{/patient/home}" aria-label="MediSium patient home">
+            <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Patient space</span></span>
+        </a>
+        <div class="patient-topbar__account"><span>Signed in as <strong th:text="${patientUsername}">patient</strong></span><form th:action="@{/logout}" method="post"><button class="button button-secondary" type="submit">Sign out</button></form></div>
+    </header>
+
+    <section class="patient-content">
+        <header class="patient-section-heading reveal"><div><p class="eyebrow">HOSPITAL DEPARTMENTS</p><h2>Our care departments</h2><p>Explore departments and find the right specialist for your needs.</p></div></header>
+
+        <div class="department-grid" id="departmentGrid">
+            <article th:each="dept : ${departments}" class="department-card reveal">
+                <div class="department-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg>
+                </div>
+                <div class="department-card__info">
+                    <h3 th:text="${dept.name}">Department Name</h3>
+                    <p th:text="${dept.location}">Building A, Floor 2</p>
+                    <p th:if="${dept.description != null}" th:text="${dept.description}" class="department-description">Department description</p>
+                </div>
+                <div class="department-card__actions">
+                    <a class="button button-secondary" th:href="@{/patient/doctors(deptId=${dept.id})}">View Doctors</a>
+                </div>
+            </article>
+        </div>
+
+        <div th:if="${departments.isEmpty()}" class="empty-state reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l7-3 7 3v16"/></svg>
+            <p>No departments found.</p>
+        </div>
+    </section>
+
+    <footer class="patient-footer"><span>MediSium · Patient space</span><a th:href="@{/patient/home}">Back to dashboard</a></footer>
+</main>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

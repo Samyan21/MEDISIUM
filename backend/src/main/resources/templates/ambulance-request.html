@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>MediSium · Request an ambulance</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('ambulances')}"></div>
+<div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame">
+    <div th:replace="~{fragments/navigation :: topbar}"></div>
+    <main class="main" data-ambulance-request-page>
+        <header class="page-heading reveal"><div><p class="eyebrow">EMERGENCY RESPONSE</p><h1>Request an ambulance</h1><p>Share your current location with the hospital in one tap. You do not need to type an address.</p></div></header>
+        <section class="emergency-hero reveal">
+            <div class="emergency-hero__copy"><span class="emergency-pulse" aria-hidden="true"></span><span class="panel-kicker">FAST LOCATION SHARING</span><h2>Need urgent transport?</h2><p>Tap once, allow your browser to use location, and MediSium will send your GPS coordinates to the hospital dispatch board.</p>
+                <button class="button button-emergency button-emergency--large" type="button" data-location-request>Use my current location &amp; request ambulance</button>
+                <p class="emergency-hint">Your browser will ask permission to share your location. If you cannot share location or need immediate emergency services, call your local emergency number.</p>
+                <div class="emergency-request-status notice" role="status" aria-live="polite" data-request-feedback hidden></div>
+                <div class="tracking-result" data-request-result hidden></div>
+            </div>
+            <aside class="emergency-details"><div class="panel-head"><div><span class="panel-kicker">OPTIONAL DETAILS</span><h2>Help the team reach you</h2><p>These fields are optional; the location request can be sent without typing.</p></div></div>
+                <form class="form-grid" data-emergency-details>
+                    <div class="field"><label for="caller-name">Your name</label><input id="caller-name" name="contactName" autocomplete="name" maxlength="100" placeholder="Optional"></div>
+                    <div class="field"><label for="caller-phone">Callback number</label><input id="caller-phone" name="contactPhone" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="Optional"></div>
+                    <div class="field"><label for="emergency-type">Emergency type</label><select id="emergency-type" name="emergencyType"><option value="">Select if you can</option><option>Medical emergency</option><option>Road accident</option><option>Other</option></select></div>
+                    <div class="field full"><label for="emergency-notes">Short note <span class="optional">· optional</span></label><textarea id="emergency-notes" name="notes" maxlength="500" placeholder="Anything the dispatch team should know"></textarea></div>
+                </form>
+            </aside>
+        </section>
+        <section class="panel reveal" data-request-map-panel hidden><div class="panel-head"><div><span class="panel-kicker">LOCATION SHARED</span><h2>Your pickup point</h2><p>Only the hospital dispatch team can see the precise request coordinates.</p></div></div><div class="ambulance-map" id="request-map" aria-label="Map showing your pickup point"></div></section>
+        <footer class="page-footer"><span>MediSium · Emergency request</span><a th:href="@{/ambulance/request}">Request another ambulance</a></footer>
+    </main>
+</div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script th:src="@{/js/ambulance.js}" defer></script>
+</body>
+</html>

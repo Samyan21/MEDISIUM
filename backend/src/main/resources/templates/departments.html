@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Departments · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('departments')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">CARE TEAMS · HOSPITAL SERVICES</p><h1>Departments</h1><p>Organize specialties, locations and contact details across the hospital.</p></div><div class="heading-actions"><a class="button button-primary" href="#department-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add department</a></div></header>
+    <div class="notice notice--error" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <section class="panel reveal" id="department-form">
+        <div class="panel-head"><div><span class="panel-kicker">SERVICE PROFILE</span><h2 th:text="${department.id == null ? 'Add a department' : 'Update department'}">Add a department</h2><p>Make it easy for staff to identify and reach each service.</p></div><span class="count-label">Hospital services</span></div>
+        <form th:action="${department.id == null} ? @{/departments/add} : @{/departments/update/{id}(id=${department.id})}" method="post">
+            <div class="form-grid form-grid--three">
+                <div class="field"><label for="department-name">Department name</label><input id="department-name" name="name" th:value="${department.name}" placeholder="e.g. Cardiology" required></div>
+                <div class="field"><label for="department-location">Location</label><input id="department-location" name="location" th:value="${department.location}" placeholder="Building, floor or wing"></div>
+                <div class="field"><label for="department-contact">Contact number</label><input id="department-contact" name="contactNumber" type="tel" th:value="${department.contactNumber}" placeholder="+91 00000 00000"></div>
+                <div class="field"><label for="department-status">Status</label><select id="department-status" name="status" required><option value="">Select status</option><option value="Active" th:selected="${department.status == 'Active'}">Active</option><option value="Inactive" th:selected="${department.status == 'Inactive'}">Inactive</option></select></div>
+                <div class="field full"><label for="department-description">Description <span class="optional">· optional</span></label><textarea id="department-description" name="description" th:text="${department.description}" placeholder="Briefly describe the care and services provided"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" th:text="${department.id == null ? 'Add department' : 'Save changes'}">Add department</button><a class="button button-secondary" th:if="${department.id != null}" th:href="@{/departments}">Cancel</a><p class="form-note">Department details help keep records consistent.</p></div>
+        </form>
+    </section>
+    <section class="panel panel--flush reveal" id="department-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Hospital departments</h2><p><span th:text="${#lists.size(departments)}">0</span> services</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#departments-table" aria-label="Search departments" placeholder="Search departments…"></label></div>
+        <div class="table-wrap"><table id="departments-table"><thead><tr><th>ID</th><th>Department</th><th>Description</th><th>Location</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="department : ${departments}" data-row><td class="table-id" th:text="${'#' + department.id}">#1</td><td class="table-primary" th:text="${department.name}">Department name</td><td th:text="${department.description}">Care services</td><td th:text="${department.location}">—</td><td th:text="${department.contactNumber}">—</td><td><span class="status" th:text="${department.status}">Active</span></td><td><div class="table-actions"><a class="button button-link" th:href="@{/departments(edit=${department.id})}">Edit</a><form th:action="@{/departments/delete/{id}(id=${department.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Delete this department?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(departments)}"><td colspan="7"><div class="empty-state"><div><strong>No departments yet</strong><span>Add the hospital services your teams work with.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Department directory</span><a href="#department-form">Back to department form</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>

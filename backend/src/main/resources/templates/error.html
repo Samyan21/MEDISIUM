@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Error · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="error-page">
+<main class="error-shell">
+    <div class="error-card reveal">
+        <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5M12 16h.01"/></svg>
+        </div>
+        <h1 th:text="${status} ?: 'Error'">Error</h1>
+        <h2 th:text="${error} ?: 'An unexpected error occurred'">An unexpected error occurred</h2>
+        <p class="error-message" th:text="${message} ?: 'Please try again or contact support if the problem persists.'">Please try again or contact support if the problem persists.</p>
+        <p class="error-hint" th:if="${path != null}" th:text="'Path: ' + ${path}"></p>
+        <div class="error-actions">
+            <a class="button button-primary" th:href="@{/dashboard}">Go to Dashboard</a>
+            <a class="button button-secondary" th:href="@{/patient/home}">Patient Space</a>
+            <a class="button button-secondary" th:href="@{/doctor/home}">Doctor Space</a>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button class="button button-secondary" type="submit">Sign Out</button>
+            </form>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

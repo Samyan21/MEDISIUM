@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>MediSium · Track ambulance</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('ambulances')}"></div>
+<div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame">
+    <div th:replace="~{fragments/navigation :: topbar}"></div>
+    <main class="main" data-ambulance-tracking-page th:attr="data-tracking-token=${trackingToken}">
+        <header class="page-heading reveal"><div><p class="eyebrow">AMBULANCE STATUS</p><h1>Track your response</h1><p>This private link shows the latest dispatch status and ambulance GPS when a unit is responding.</p></div></header>
+        <section class="panel reveal"><div class="tracking-status-card"><span class="tracking-status-card__pulse" aria-hidden="true"></span><div><span class="panel-kicker">CURRENT STATUS</span><h2 data-tracking-status>Loading request…</h2><p data-tracking-meta>Checking for the latest dispatch update.</p></div><span class="count-label" data-tracking-updated>Refreshing…</span></div></section>
+        <section class="panel reveal"><div class="panel-head"><div><span class="panel-kicker">LIVE MAP</span><h2>Pickup and ambulance</h2><p>Location refreshes automatically when the ambulance device shares a new GPS fix.</p></div></div><div class="ambulance-map ambulance-map--large" id="tracking-map" aria-label="Map showing your pickup and the responding ambulance"></div></section>
+        <p class="emergency-hint">If the situation changes or you need immediate emergency services, contact your local emergency number.</p>
+        <footer class="page-footer"><span>MediSium · Private tracking link</span><span>Do not share this link publicly.</span></footer>
+    </main>
+</div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script th:src="@{/js/ambulance.js}" defer></script>
+</body>
+</html>

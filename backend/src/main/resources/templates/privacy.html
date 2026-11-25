@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Privacy Policy · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-layout">
+    <section class="login-scene" aria-label="MediSium introduction">
+        <a class="login-brand" th:href="@{/login}" aria-label="MediSium sign in">
+            <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Connected care</span></span>
+        </a>
+        <div class="login-scene__copy">
+            <p class="eyebrow">PRIVACY POLICY</p>
+            <h1>Privacy<br>Policy</h1>
+            <p>This policy describes how we collect, use, and share your information.</p>
+        </div>
+        <div class="login-scene__foot">MediSium · Care, coordinated.</div>
+    </section>
+
+    <section class="login-form-side" aria-label="Privacy Policy">
+        <div class="login-card">
+            <span class="login-card__tag">PRIVACY</span>
+            <h2>Privacy Policy</h2>
+            <p class="login-card__intro">Please read our privacy policy carefully.</p>
+
+            <div class="privacy-content">
+                <h3>1. Information We Collect</h3>
+                <p>We collect personal information that you voluntarily provide to us when registering an account, using our services, or contacting us.</p>
+
+                <h3>2. How We Use Your Information</h3>
+                <p>We use the information we collect to provide, maintain, and improve our services, to communicate with you, and to comply with legal obligations.</p>
+
+                <h3>3. Sharing Your Information</h3>
+                <p>We do not sell your personal information to third parties. We may share your information with service providers who help us operate our website and provide our services.</p>
+
+                <h3>4. Data Security</h3>
+                <p>We implement appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data.</p>
+
+                <h3>5. Your Rights</h3>
+                <p>You have the right to access, correct, or delete your personal information that we hold.</p>
+            </div>
+
+            <a th:href="@{/login}" class="login-button">I Agree</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

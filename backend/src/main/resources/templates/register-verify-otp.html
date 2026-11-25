@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#294b37">
+    <title>Verify your account · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-layout otp-layout">
+    <section class="login-scene" aria-label="MediSium secure access">
+        <a class="login-brand" th:href="@{/login}" aria-label="MediSium sign in">
+            <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Connected care</span></span>
+        </a>
+        <div class="login-scene__copy">
+            <p class="eyebrow">ONE MORE STEP</p>
+            <h1>Your account,<br>kept protected.</h1>
+            <p>Confirm this account with the one-time code issued for your email or mobile number. The code expires after five minutes.</p>
+        </div>
+        <div class="login-scene__foot">MediSium · Secure care, in one place.</div>
+    </section>
+    <section class="login-form-side" aria-label="Verification code">
+        <div class="login-card otp-card">
+            <span class="login-card__tag">SECOND STEP</span>
+            <h2>Verify your account</h2>
+            <p class="login-card__intro">Enter the six-digit code sent for this account. Your password is already saved securely.</p>
+            <p class="login-card__intro" th:if="${identifierHint}">Code requested for <strong th:text="${identifierHint}"></strong>.</p>
+
+            <div class="notice notice--error login-message" th:if="${errorMessage}" role="alert" th:text="${errorMessage}"></div>
+            <div class="notice login-message" th:if="${statusMessage}" role="status" th:text="${statusMessage}"></div>
+            <div class="notice login-message" th:if="${developmentConsoleEnabled}" role="note">
+                <span>Local development mode: the code is printed in the backend terminal. Do not enable this mode in production.</span>
+            </div>
+
+            <form class="login-form" th:action="@{/register/verify-otp}" method="post">
+                <input type="hidden" name="accountType" th:value="${accountType}">
+                <div class="field">
+                    <label for="code">Verification code</label>
+                    <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                           pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" aria-describedby="otp-help" required autofocus>
+                    <small id="otp-help" class="otp-help">Use the six digits from your configured delivery channel.</small>
+                </div>
+                <button type="submit">Verify and create account</button>
+            </form>
+            <form class="otp-resend" th:action="@{/register/verify-otp/resend}" method="post">
+                <input type="hidden" name="accountType" th:value="${accountType}">
+                <span>Didn't receive a code?</span>
+                <button type="submit" class="otp-resend__button">Send a new code</button>
+            </form>
+            <form class="otp-signout" th:action="@{/register/verify-otp/cancel}" method="post"><button type="submit">Cancel and return to sign in</button></form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

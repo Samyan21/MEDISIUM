@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>MediSium · Ambulance dispatch</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('ambulances')}"></div>
+<div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame">
+    <div th:replace="~{fragments/navigation :: topbar}"></div>
+    <main class="main" data-ambulance-dispatch-page>
+        <header class="page-heading reveal"><div><p class="eyebrow">EMERGENCY RESPONSE</p><h1>Ambulance dispatch</h1><p>Review incoming GPS requests, assign a unit, and follow ambulance locations as drivers share GPS.</p></div><div class="heading-actions"><a class="button button-emergency" th:href="@{/ambulance/request}">Open request page</a><span class="count-label"><span class="live-dot"></span> Refreshes every 5 seconds</span></div></header>
+        <section class="dispatch-summary" aria-label="Dispatch overview">
+            <article class="stat-card"><div class="stat-card__top"><h3>Open requests</h3><span class="stat-card__icon">!</span></div><strong class="stat-card__number" data-open-count>0</strong><span class="stat-card__hint">Waiting or in progress</span></article>
+            <article class="stat-card stat-card--blue"><div class="stat-card__top"><h3>Units dispatched</h3><span class="stat-card__icon">↗</span></div><strong class="stat-card__number" data-dispatched-count>0</strong><span class="stat-card__hint">Assigned and responding</span></article>
+            <article class="stat-card stat-card--violet"><div class="stat-card__top"><h3>Live GPS feeds</h3><span class="stat-card__icon">⌖</span></div><strong class="stat-card__number" data-live-count>0</strong><span class="stat-card__hint">Recent location updates</span></article>
+            <article class="stat-card stat-card--amber"><div class="stat-card__top"><h3>All requests</h3><span class="stat-card__icon">+</span></div><strong class="stat-card__number" data-total-count>0</strong><span class="stat-card__hint">In dispatch history</span></article>
+        </section>
+        <section class="panel reveal"><div class="panel-head"><div><span class="panel-kicker">LIVE MAP</span><h2>Requests and responding units</h2><p>Markers update as a driver's device reports its GPS position.</p></div><span class="count-label" data-map-status>Connecting to dispatch…</span></div><div class="ambulance-map ambulance-map--large" id="dispatch-map" aria-label="Live ambulance dispatch map"></div></section>
+        <div class="ambulance-board-grid">
+            <section class="panel reveal"><div class="panel-head"><div><span class="panel-kicker">INCOMING</span><h2>Emergency requests</h2><p>Select a request to assign a unit or update its status.</p></div></div><div class="dispatch-request-list" data-dispatch-list aria-live="polite"></div></section>
+            <section class="panel reveal reveal-delay-1" data-dispatch-detail><div class="panel-head"><div><span class="panel-kicker">DISPATCH CONTROL</span><h2 data-selected-title>Select a request</h2><p data-selected-subtitle>Request details and unit controls will appear here.</p></div></div>
+                <div class="dispatch-empty" data-dispatch-empty>Select an incoming request from the list.</div>
+                <div data-dispatch-controls hidden>
+                    <div class="dispatch-detail-summary" data-selected-summary></div>
+                    <form class="form-grid" data-dispatch-form>
+                        <div class="field"><label for="unit-code">Ambulance call sign</label><input id="unit-code" name="ambulanceCode" maxlength="40" required placeholder="e.g. MED-04"></div>
+                        <div class="field"><label for="driver-name">Driver name <span class="optional">· optional</span></label><input id="driver-name" name="driverName" maxlength="100"></div>
+                        <div class="field"><label for="driver-phone">Driver phone <span class="optional">· optional</span></label><input id="driver-phone" name="driverPhone" inputmode="tel" maxlength="32"></div>
+                        <div class="field"><label for="driver-eta">Initial ETA, minutes</label><input id="driver-eta" name="etaMinutes" type="number" min="0" max="360" placeholder="Optional"></div>
+                        <div class="field full"><button class="button button-primary" type="submit" data-dispatch-submit>Assign / update ambulance</button></div>
+                    </form>
+                    <div class="dispatch-driver-link" data-driver-link-wrap hidden><a class="button button-secondary" data-driver-link target="_blank" rel="noopener">Open driver live-location page</a></div>
+                    <div class="dispatch-status-actions"><button class="button button-secondary" type="button" data-status-action="ARRIVED">Mark arrived</button><button class="button button-secondary" type="button" data-status-action="COMPLETED">Complete response</button><button class="button button-danger" type="button" data-status-action="CANCELLED">Cancel request</button></div>
+                    <div class="dispatch-feedback" role="status" aria-live="polite" data-dispatch-feedback></div>
+                </div>
+            </section>
+        </div>
+        <footer class="page-footer"><span>MediSium · Hospital dispatch</span><span>Driver GPS must be shared from the ambulance driver's device.</span></footer>
+    </main>
+</div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script th:src="@{/js/ambulance.js}" defer></script>
+</body>
+</html>

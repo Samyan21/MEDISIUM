@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>MediSium · Hospital dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('dashboard')}"></div>
+<div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame">
+    <div th:replace="~{fragments/navigation :: topbar}"></div>
+    <main class="main">
+        <section class="dashboard-hero reveal">
+            <div class="dashboard-hero__content">
+                <p class="eyebrow">MEDISIUM · HOSPITAL WORKSPACE</p>
+                <h1>Care coordination,<br>made clearer.</h1>
+                <p>A calm, connected view of your hospital’s daily operations, care teams and patient journeys.</p>
+                <a class="button" th:href="@{/appointments}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3"/></svg>
+                    Open appointment schedule
+                </a>
+                <a class="button button-emergency" th:href="@{/ambulance/request}">Request an ambulance</a>
+            </div>
+            <div class="dashboard-hero__side" aria-hidden="true">
+                <div class="hero-side-note"><span class="hero-side-note__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg></span><span><strong>One connected workspace</strong><span>Clinical and operational tools</span></span></div>
+            </div>
+        </section>
+
+        <section class="stats" aria-label="Hospital overview">
+            <article class="stat-card reveal reveal-delay-1">
+                <div class="stat-card__top"><h3>Total patients</h3><span class="stat-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg></span></div>
+                <strong class="stat-card__number" th:text="${patientCount}">0</strong><span class="stat-card__hint">Patient profiles in the registry</span>
+            </article>
+            <article class="stat-card stat-card--blue reveal reveal-delay-2">
+                <div class="stat-card__top"><h3>Medical team</h3><span class="stat-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v4a7 7 0 0 0 14 0V5a2 2 0 0 0-2-2h-3M10 16v2a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-1M8 3v4M12 3v4"/></svg></span></div>
+                <strong class="stat-card__number" th:text="${doctorCount}">0</strong><span class="stat-card__hint">Doctors across specialties</span>
+            </article>
+            <article class="stat-card stat-card--amber reveal reveal-delay-3">
+                <div class="stat-card__top"><h3>Appointments</h3><span class="stat-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3"/></svg></span></div>
+                <strong class="stat-card__number" th:text="${appointmentCount}">0</strong><span class="stat-card__hint">Visits scheduled in the system</span>
+            </article>
+            <article class="stat-card stat-card--violet reveal reveal-delay-1">
+                <div class="stat-card__top"><h3>Departments</h3><span class="stat-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg></span></div>
+                <strong class="stat-card__number" th:text="${departmentCount}">0</strong><span class="stat-card__hint">Hospital services and specialties</span>
+            </article>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="panel reveal">
+                <div class="panel-head"><div><span class="panel-kicker">GET AROUND</span><h2>Workspace shortcuts</h2><p>Jump straight into the next task.</p></div><span class="count-label">8 care modules</span></div>
+                <div class="quick-links">
+                    <a class="quick-link" th:href="@{/patients}"><span class="quick-link__icon">01</span><span><strong>Patients</strong><span>Patient registry</span></span></a>
+                    <a class="quick-link" th:href="@{/doctors}"><span class="quick-link__icon">02</span><span><strong>Doctors</strong><span>Care team</span></span></a>
+                    <a class="quick-link" th:href="@{/appointments}"><span class="quick-link__icon">03</span><span><strong>Appointments</strong><span>Scheduling</span></span></a>
+                    <a class="quick-link" th:href="@{/ambulances}"><span class="quick-link__icon">08</span><span><strong>Ambulance dispatch</strong><span>Emergency requests &amp; live units</span></span></a>
+                    <a class="quick-link" th:href="@{/departments}"><span class="quick-link__icon">04</span><span><strong>Departments</strong><span>Hospital services</span></span></a>
+                    <a class="quick-link" th:href="@{/medical-records}"><span class="quick-link__icon">05</span><span><strong>Medical records</strong><span>Clinical notes</span></span></a>
+                    <a class="quick-link" th:href="@{/prescriptions}"><span class="quick-link__icon">06</span><span><strong>Prescriptions</strong><span>Medication plans</span></span></a>
+                    <a class="quick-link" th:href="@{/billing}"><span class="quick-link__icon">07</span><span><strong>Billing</strong><span>Payments and invoices</span></span></a>
+                </div>
+            </section>
+
+            <section class="panel reveal reveal-delay-1">
+                <div class="panel-head"><div><span class="panel-kicker">CARE WORKFLOW</span><h2>Keep care moving</h2></div></div>
+                <div class="workflow-list">
+                    <div class="workflow-item"><span class="workflow-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span><strong>Plan the day</strong><span>Review appointments and clinician availability.</span></span></div>
+                    <div class="workflow-item"><span class="workflow-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span><strong>Document each visit</strong><span>Keep patient notes and treatment history together.</span></span></div>
+                    <div class="workflow-item"><span class="workflow-item__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8"/></svg></span><span><strong>Close the loop</strong><span>Connect prescriptions and billing to care delivery.</span></span></div>
+                </div>
+            </section>
+        </div>
+
+        <section class="appointments-section panel panel--flush reveal">
+            <div class="table-toolbar"><div class="table-toolbar__title"><h2>Recent appointments</h2><p>Latest scheduled visits</p></div><a class="button button-secondary" th:href="@{/appointments}">View schedule</a></div>
+            <div class="table-wrap">
+                <table id="recent-appointments">
+                    <thead><tr><th>Visit</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Priority</th><th>Status</th><th>Queue</th><th>Wait</th></tr></thead>
+                    <tbody>
+                    <tr th:each="appointment : ${recentAppointments}" data-row>
+                        <td class="table-id" th:text="${'#' + appointment.id}">#1</td>
+                        <td><span class="table-primary" th:text="${'Patient #' + appointment.patientId}">Patient #1</span></td>
+                        <td th:text="${'Doctor #' + appointment.doctorId}">Doctor #1</td>
+                        <td th:text="${appointment.appointmentDate}">2026-09-25</td>
+                        <td th:text="${appointment.appointmentTime}">10:00</td>
+                        <td><span class="priority" th:text="${appointment.priority}">Normal</span></td>
+                        <td><span class="status" th:text="${appointment.status}">Scheduled</span></td>
+                        <td class="queue" th:text="${appointment.queuePosition}">1</td>
+                        <td class="wait" th:text="${appointment.estimatedWaitTime + ' min'}">0 min</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentAppointments)}"><td colspan="9" class="empty-message">No appointments yet. Your latest visits will appear here.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <footer class="page-footer"><span>MediSium · Hospital management workspace</span><a th:href="@{/appointments}">Open smart scheduling</a></footer>
+    </main>
+</div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body>
+</html>

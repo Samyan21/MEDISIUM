@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>Terms of Service · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-layout">
+    <section class="login-scene" aria-label="MediSium introduction">
+        <a class="login-brand" th:href="@{/login}" aria-label="MediSium sign in">
+            <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Connected care</span></span>
+        </a>
+        <div class="login-scene__copy">
+            <p class="eyebrow">TERMS OF SERVICE</p>
+            <h1>Terms of<br>Service</h1>
+            <p>By using MediSium, you agree to these terms of service.</p>
+        </div>
+        <div class="login-scene__foot">MediSium · Care, coordinated.</div>
+    </section>
+
+    <section class="login-form-side" aria-label="Terms of Service">
+        <div class="login-card">
+            <span class="login-card__tag">TERMS</span>
+            <h2>Terms of Service</h2>
+            <p class="login-card__intro">Please read these terms carefully.</p>
+
+            <div class="terms-content">
+                <h3>1. Acceptance of Terms</h3>
+                <p>By accessing or using MediSium, you agree to be bound by these Terms of Service and all applicable laws and regulations.</p>
+
+                <h3>2. Use License</h3>
+                <p>Permission is granted to temporarily download one copy of the materials on MediSium's website for personal, non-commercial transitory viewing only.</p>
+
+                <h3>3. Disclaimer</h3>
+                <p>The materials on MediSium's website are provided "as is". MediSium makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
+
+                <h3>4. Limitations</h3>
+                <p>In no event shall MediSium or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on MediSium's website.</p>
+
+                <h3>5. Governing Law</h3>
+                <p>These terms and conditions are governed by and construed in accordance with the laws of India and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location.</p>
+            </div>
+
+            <a th:href="@{/login}" class="login-button">I Agree</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

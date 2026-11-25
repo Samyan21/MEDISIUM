@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="nav(activePage)" class="sidebar" id="appSidebar" aria-label="MediSium navigation">
+    <a class="brand" th:href="@{/dashboard}" aria-label="MediSium dashboard">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+        <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Hospital workspace</span></span>
+    </a>
+
+    <!-- PATIENT ROLE NAVIGATION -->
+    <nav th:if="${currentRole == 'patient'}" class="sidebar__links" aria-label="Patient workspace">
+        <p class="sidebar__label">My Care</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'dashboard'} ? ' is-active' : ''" th:href="@{/patient/home}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Dashboard</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'appointments'} ? ' is-active' : ''" th:href="@{/patient/home#appointments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h6"/></svg><span>My Appointments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'records'} ? ' is-active' : ''" th:href="@{/patient/home#records}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Medical Records</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'prescriptions'} ? ' is-active' : ''" th:href="@{/patient/home#prescriptions}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 16-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0M16 8l2-2a4 4 0 1 1 6 6l-5 5a4 4 0 0 1-6 0M9 15l6-6" transform="translate(1 1) scale(.92)"/></svg><span>Prescriptions</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'billing'} ? ' is-active' : ''" th:href="@{/patient/billing}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8M8 16h3"/></svg><span>My Bills</span>
+        </a>
+
+        <p class="sidebar__label">Services</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'doctors'} ? ' is-active' : ''" th:href="@{/patient/doctors}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v4a7 7 0 0 0 14 0V5a2 2 0 0 0-2-2h-3M10 16v2a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-1M8 3v4M12 3v4"/></svg><span>Find Doctors</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'departments'} ? ' is-active' : ''" th:href="@{/patient/departments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg><span>Departments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'ambulance'} ? ' is-active' : ''" th:href="@{/ambulance/request}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M7 10h3M8.5 8.5v3"/></svg><span>Request Ambulance</span>
+        </a>
+    </nav>
+
+    <!-- DOCTOR ROLE NAVIGATION -->
+    <nav th:if="${currentRole == 'doctor'}" class="sidebar__links" aria-label="Doctor workspace">
+        <p class="sidebar__label">My Practice</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'dashboard'} ? ' is-active' : ''" th:href="@{/doctor/home}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Dashboard</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'appointments'} ? ' is-active' : ''" th:href="@{/doctor/home#appointments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h6"/></svg><span>My Appointments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'records'} ? ' is-active' : ''" th:href="@{/doctor/home#records}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Medical Records</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'prescriptions'} ? ' is-active' : ''" th:href="@{/doctor/home#prescriptions}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 16-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0M16 8l2-2a4 4 0 1 1 6 6l-5 5a4 4 0 0 1-6 0M9 15l6-6" transform="translate(1 1) scale(.92)"/></svg><span>Prescriptions</span>
+        </a>
+
+        <p class="sidebar__label">Hospital</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'patients'} ? ' is-active' : ''" th:href="@{/patients}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg><span>Patients</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'doctors'} ? ' is-active' : ''" th:href="@{/doctors}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v4a7 7 0 0 0 14 0V5a2 2 0 0 0-2-2h-3M10 16v2a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-1M8 3v4M12 3v4"/></svg><span>Doctors</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'departments'} ? ' is-active' : ''" th:href="@{/departments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg><span>Departments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'appointments'} ? ' is-active' : ''" th:href="@{/appointments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h6"/></svg><span>All Appointments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'ambulances'} ? ' is-active' : ''" th:href="@{/ambulances}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M7 10h3M8.5 8.5v3"/></svg><span>Ambulance Dispatch</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'records'} ? ' is-active' : ''" th:href="@{/medical-records}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>All Records</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'prescriptions'} ? ' is-active' : ''" th:href="@{/prescriptions}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 16-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0M16 8l2-2a4 4 0 1 1 6 6l-5 5a4 4 0 0 1-6 0M9 15l6-6" transform="translate(1 1) scale(.92)"/></svg><span>All Prescriptions</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'billing'} ? ' is-active' : ''" th:href="@{/billing}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8M8 16h3"/></svg><span>Billing</span>
+        </a>
+    </nav>
+
+    <!-- ADMIN / RECEPTIONIST / HOSPITAL ROLE NAVIGATION -->
+    <nav th:if="${currentRole == 'admin' or currentRole == 'receptionist' or currentRole == 'hospital'}" class="sidebar__links" aria-label="Administration workspace">
+        <p class="sidebar__label">Workspace</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'dashboard'} ? ' is-active' : ''" th:href="@{/dashboard}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Dashboard</span>
+        </a>
+        <a class="app-nav__link" th:if="${currentRole == 'admin'}" th:classappend="${activePage == 'users'} ? ' is-active' : ''" th:href="@{/admin/users}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/></svg><span>Account access</span>
+        </a>
+
+        <p class="sidebar__label">Care teams</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'patients'} ? ' is-active' : ''" th:href="@{/patients}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg><span>Patients</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'doctors'} ? ' is-active' : ''" th:href="@{/doctors}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v4a7 7 0 0 0 14 0V5a2 2 0 0 0-2-2h-3M10 16v2a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3v-1M8 3v4M12 3v4"/></svg><span>Doctors</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'departments'} ? ' is-active' : ''" th:href="@{/departments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg><span>Departments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'appointments'} ? ' is-active' : ''" th:href="@{/appointments}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 17h6"/></svg><span>Appointments</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'ambulances'} ? ' is-active' : ''" th:href="@{/ambulances}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M7 10h3M8.5 8.5v3"/></svg><span>Ambulance dispatch</span>
+        </a>
+
+        <p class="sidebar__label">Clinical & finance</p>
+        <a class="app-nav__link" th:classappend="${activePage == 'records'} ? ' is-active' : ''" th:href="@{/medical-records}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Medical records</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'prescriptions'} ? ' is-active' : ''" th:href="@{/prescriptions}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 16-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0M16 8l2-2a4 4 0 1 1 6 6l-5 5a4 4 0 0 1-6 0M9 15l6-6" transform="translate(1 1) scale(.92)"/></svg><span>Prescriptions</span>
+        </a>
+        <a class="app-nav__link" th:classappend="${activePage == 'billing'} ? ' is-active' : ''" th:href="@{/billing}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8M8 16h3"/></svg><span>Billing</span>
+        </a>
+    </nav>
+
+    <div class="sidebar__spacer"></div>
+    <section class="sidebar-card" aria-label="Workspace status"><div class="sidebar-card__top"><span class="sidebar-card__dot" aria-hidden="true"></span><span>Workspace ready</span></div><p>Your care modules are collected in one secure workspace.</p></section>
+    <div class="sidebar-user"><span class="sidebar-user__avatar" aria-hidden="true" th:text="${#strings.substring(currentUsername,0,1).toUpperCase()}">A</span><span><strong th:text="${currentUsername}">Administrator</strong><span th:text="${currentRole}">hospital operations</span></span></div>
+</aside>
+
+<button th:fragment="scrim" class="sidebar-scrim" data-sidebar-close type="button" aria-label="Close navigation"></button>
+
+<header th:fragment="topbar" class="topbar">
+    <div class="topbar__left">
+        <button class="menu-toggle" type="button" data-sidebar-toggle aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="topbar__crumb"><span>MediSium</span><span aria-hidden="true"> / </span><strong>Hospital operations</strong></div>
+    </div>
+    <div class="topbar__right">
+        <div class="topbar__clock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><time data-live-clock aria-label="Current local time">--:--</time></div>
+        <div class="topbar__user"><span th:text="${currentUsername}">Admin</span><span class="user-avatar" aria-hidden="true" th:text="${#strings.substring(currentUsername,0,1).toUpperCase()}">A</span></div>
+    </div>
+</header>
+
+<div th:fragment="utilities" th:remove="tag">
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <button class="scroll-top" type="button" aria-label="Scroll to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg></button>
+    <script th:src="@{/js/app.js}" defer></script>
+</div>
+</body>
+</html>

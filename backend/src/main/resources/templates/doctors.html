@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Doctors · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('doctors')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">CARE TEAMS · CLINICIANS</p><h1>Doctors</h1><p>Maintain clinician profiles, specialty details and appointment availability.</p></div><div class="heading-actions"><a class="button button-primary" href="#doctor-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add doctor</a></div></header>
+    <div class="notice notice--error" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <div class="notice notice--error" role="alert" th:if="${validationError}">Please review the doctor details. Name, specialization, department, phone, schedule, duration, and status are required; use a valid email when provided.</div>
+    <section class="panel reveal" id="doctor-form">
+        <div class="panel-head"><div><span class="panel-kicker">CLINICIAN PROFILE</span><h2 th:text="${doctor.id == null ? 'Add a doctor' : 'Update doctor profile'}">Add a doctor</h2><p>Set a specialty and define the hours available for appointment scheduling.</p></div><span class="count-label">Care team</span></div>
+        <form th:action="${doctor.id == null} ? @{/doctors/add} : @{/doctors/update/{id}(id=${doctor.id})}" method="post">
+            <div class="form-grid form-grid--three">
+                <div class="field"><label for="doctor-name">Full name</label><input id="doctor-name" name="name" th:value="${doctor.name}" placeholder="e.g. Dr. Ananya Rao" maxlength="120" autocomplete="name" required></div>
+                <div class="field"><label for="doctor-specialty">Specialization</label><input id="doctor-specialty" name="specialization" th:value="${doctor.specialization}" placeholder="e.g. Cardiology" maxlength="120" required></div>
+                <div class="field"><label for="doctor-department">Department</label><input id="doctor-department" name="department" th:value="${doctor.department}" placeholder="Department name" maxlength="120" required></div>
+                <div class="field"><label for="doctor-phone">Phone number</label><input id="doctor-phone" name="phone" type="tel" th:value="${doctor.phone}" placeholder="+91 00000 00000" maxlength="32" autocomplete="tel" required></div>
+                <div class="field"><label for="doctor-email">Email address</label><input id="doctor-email" name="email" type="email" th:value="${doctor.email}" placeholder="doctor@example.com" maxlength="254" autocomplete="email"></div>
+                <div class="field"><label for="doctor-duration">Consultation duration</label><input id="doctor-duration" name="consultationDuration" type="number" min="5" step="5" th:value="${doctor.id == null ? null : doctor.consultationDuration}" placeholder="Minutes" required></div>
+                <div class="field"><label for="doctor-days">Available days</label><input id="doctor-days" name="availableDays" th:value="${doctor.availableDays}" placeholder="Mon, Wed, Fri" maxlength="120" required></div>
+                <div class="field"><label for="doctor-status">Availability status</label><select id="doctor-status" name="status" required><option value="">Select status</option><option value="Available" th:selected="${doctor.status == 'Available'}">Available</option><option value="Unavailable" th:selected="${doctor.status == 'Unavailable'}">Unavailable</option></select></div>
+            </div>
+            <div class="form-actions"><button type="submit" th:text="${doctor.id == null ? 'Add doctor' : 'Save changes'}">Add doctor</button><a class="button button-secondary" th:if="${doctor.id != null}" th:href="@{/doctors}">Cancel</a><p class="form-note">Scheduling uses the clinician's availability and duration.</p></div>
+        </form>
+    </section>
+    <section class="panel panel--flush reveal" id="doctor-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Medical team</h2><p><span th:text="${#lists.size(doctors)}">0</span> clinician profiles</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#doctors-table" aria-label="Search doctors" placeholder="Search medical team…"></label></div>
+        <div class="table-wrap"><table id="doctors-table"><thead><tr><th>ID</th><th>Doctor</th><th>Specialization</th><th>Department</th><th>Available days</th><th>Duration</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="doctor : ${doctors}" data-row><td class="table-id" th:text="${'#' + doctor.id}">#1</td><td class="table-primary" th:text="${doctor.name}">Doctor name</td><td th:text="${doctor.specialization}">Specialty</td><td th:text="${doctor.department}">Department</td><td th:text="${doctor.availableDays}">—</td><td th:text="${doctor.consultationDuration + ' min'}">30 min</td><td th:text="${doctor.phone}">—</td><td th:text="${doctor.email}">—</td><td><span class="status" th:text="${doctor.status}">Available</span></td><td><div class="table-actions"><a class="button button-link" th:href="@{/doctors(edit=${doctor.id})}">Edit</a><form th:action="@{/doctors/delete/{id}(id=${doctor.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Delete this doctor?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(doctors)}"><td colspan="10"><div class="empty-state"><div><strong>No doctor profiles yet</strong><span>Add clinicians to make them available for smart scheduling.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Care team</span><a href="#doctor-form">Back to doctor form</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>

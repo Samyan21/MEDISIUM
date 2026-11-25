@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b40">
+    <title>My Bills · MediSium</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="patient-page">
+<main class="patient-shell">
+    <header class="patient-topbar">
+        <a class="login-brand" th:href="@{/patient/home}" aria-label="MediSium patient home">
+            <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span><span class="brand__name">Medi<span>Sium</span></span><span class="brand__caption">Patient space</span></span>
+        </a>
+        <div class="patient-topbar__account"><span>Signed in as <strong th:text="${patientUsername}">patient</strong></span><form th:action="@{/logout}" method="post"><button class="button button-secondary" type="submit">Sign out</button></form></div>
+    </header>
+
+    <section class="patient-content">
+        <header class="patient-section-heading reveal"><div><p class="eyebrow">MY BILLING</p><h2>Billing statements</h2><p>View and manage your medical bills.</p></div></header>
+
+        <div th:if="${!patientLinked}" class="notice patient-demo-note reveal">
+            <span class="patient-demo-note__icon">i</span>
+            <p><strong>Patient profile link needed</strong><br>Hospital staff must set the same email on your sign-in account and patient record before billing information appears here.</p>
+        </div>
+
+        <div th:if="${patientLinked}" class="billing-content">
+            <div th:if="${bills.isEmpty()}" class="empty-state reveal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h8M8 16h3"/></svg>
+                <p>No billing statements found.</p>
+                <p>Your bills will appear here after a visit.</p>
+            </div>
+
+            <div th:if="${!bills.isEmpty()}" class="bill-list">
+                <article th:each="bill : ${bills}" class="bill-card reveal">
+                    <header class="bill-card__header">
+                        <div class="bill-card__id">
+                            <strong th:text="${'Bill #' + bill.id}">Bill #123</strong>
+                            <span class="bill-status" th:class="${bill.status == 'Paid' ? 'status-paid' : 'status-pending'}" th:text="${bill.status}">Pending</span>
+                        </div>
+                        <div class="bill-card__date" th:text="${bill.createdAt}">2024-01-15</div>
+                    </header>
+                    <div class="bill-card__details">
+                        <div class="bill-line">
+                            <span class="bill-label">Consultation</span>
+                            <span class="bill-amount" th:text="${bill.consultationFee != null ? bill.consultationFee.toString() : '0.00'}">$0.00</span>
+                        </div>
+                        <div class="bill-line">
+                            <span class="bill-label">Procedures</span>
+                            <span class="bill-amount" th:text="${bill.procedureFee != null ? bill.procedureFee.toString() : '0.00'}">$0.00</span>
+                        </div>
+                        <div class="bill-line">
+                            <span class="bill-label">Medication</span>
+                            <span class="bill-amount" th:text="${bill.medicationFee != null ? bill.medicationFee.toString() : '0.00'}">$0.00</span>
+                        </div>
+                        <div class="bill-line">
+                            <span class="bill-label">Lab Tests</span>
+                            <span class="bill-amount" th:text="${bill.labFee != null ? bill.labFee.toString() : '0.00'}">$0.00</span>
+                        </div>
+                        <div class="bill-line bill-total">
+                            <span class="bill-label">Total</span>
+                            <span class="bill-amount" th:text="${bill.totalAmount != null ? bill.totalAmount.toString() : '0.00'}">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="bill-card__actions">
+                        <span th:if="${bill.status == 'Pending'}" class="button button-primary">Pay Now</span>
+                        <span th:if="${bill.status == 'Paid'}" class="button button-secondary button--disabled">Paid</span>
+                        <a class="button button-secondary" th:href="@{/patient/billing/{id}(id=${bill.id})}">View Details</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <footer class="patient-footer"><span>MediSium · Patient space</span><a th:href="@{/patient/home}">Back to dashboard</a></footer>
+</main>
+<script th:src="@{/js/app.js}" defer></script>
+</body>
+</html>

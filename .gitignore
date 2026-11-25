@@ -1,0 +1,115 @@
+# Build outputs
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+.springBeans
+.sts4-cache
+.apt_generated
+.factorypath
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets (CRITICAL - never commit)
+.env
+.env.*
+.env.local
+!.env.example
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+secrets/
+credentials/
+MASTER_CREDENTIALS.md
+
+# Logs
+*.log
+*.pid
+startup-error.txt
+*.tmp
+*.bak
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Test outputs
+test-results/
+coverage/
+*.dump
+*.dumpstream
+
+# Temporary files
+*.tmp
+*.temp
+temp-jars/
+jars/
+
+# Compilation artifacts
+compile*.txt
+compile*.bat
+compile_*.txt
+*.class
+*.out
+*.err
+
+# Runtime artifacts
+cookies*.txt
+cp.txt
+javac_args.txt
+classpath.txt
+query
+$scriptPath.txt
+%TEMP%pgpass.conf
+
+# Debug
+debug_out.log
+
+# Handoff docs (keep in repo but listed for awareness)
+# DEPLOYMENT.md
+# DEPLOYMENT_HANDOFF.md
+# FINAL_VERIFICATION_REPORT.md
+# PROJECT_HANDOVER.md
+# TROUBLESHOOTING.md
+
+# Package manager
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Docker
+.dockerignore
+docker-compose.override.yaml
+docker-compose.override.yml

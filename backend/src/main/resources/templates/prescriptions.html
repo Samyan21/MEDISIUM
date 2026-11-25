@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b40"><title>Prescriptions · MediSium</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navigation :: nav('prescriptions')}"></div><div th:replace="~{fragments/navigation :: scrim}"></div>
+<div class="main-frame"><div th:replace="~{fragments/navigation :: topbar}"></div>
+<main class="main">
+    <header class="page-heading reveal"><div><p class="eyebrow">CLINICAL · MEDICATION PLANS</p><h1>Prescriptions</h1><p>Keep medication details and instructions connected to the patient’s appointment.</p></div><div class="heading-actions"><a class="button button-primary" href="#prescription-form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create prescription</a></div></header>
+    <section class="panel reveal" id="prescription-form">
+        <div class="panel-head"><div><span class="panel-kicker">MEDICATION PLAN</span><h2 th:text="${prescription.id == null ? 'Create a prescription' : 'Update prescription'}">Create a prescription</h2><p>Enter the medicine, dosage and usage instructions.</p></div><span class="count-label">Patient care</span></div>
+        <form th:action="${prescription.id == null} ? @{/prescriptions/add} : @{/prescriptions/update/{id}(id=${prescription.id})}" method="post">
+            <div class="form-grid form-grid--three">
+                <div class="field"><label for="prescription-patient">Patient</label><select id="prescription-patient" name="patientId" required><option value="">Choose a patient</option><option th:each="patient : ${patients}" th:value="${patient.id}" th:selected="${prescription.patientId == patient.id}" th:text="${patient.name + ' (ID: ' + patient.id + ')'}">Patient</option></select></div>
+                <div class="field"><label for="prescription-doctor">Prescribing doctor</label><select id="prescription-doctor" name="doctorId" required><option value="">Choose a doctor</option><option th:each="doctor : ${doctors}" th:value="${doctor.id}" th:selected="${prescription.doctorId == doctor.id}" th:text="${doctor.name + ' · ' + doctor.specialization}">Doctor · Specialty</option></select></div>
+                <div class="field"><label for="prescription-appointment">Appointment</label><select id="prescription-appointment" name="appointmentId" required><option value="">Choose an appointment</option><option th:each="appointment : ${appointments}" th:value="${appointment.id}" th:selected="${prescription.appointmentId == appointment.id}" th:text="${'Visit #' + appointment.id + ' · ' + appointment.appointmentDate}">Appointment</option></select></div>
+                <div class="field"><label for="medicine-name">Medicine name</label><input id="medicine-name" name="medicineName" th:value="${prescription.medicineName}" placeholder="Medicine or brand name" required></div>
+                <div class="field"><label for="medicine-dosage">Dosage</label><input id="medicine-dosage" name="dosage" th:value="${prescription.dosage}" placeholder="e.g. 500 mg" required></div>
+                <div class="field"><label for="medicine-frequency">Frequency</label><input id="medicine-frequency" name="frequency" th:value="${prescription.frequency}" placeholder="e.g. Twice daily" required></div>
+                <div class="field"><label for="medicine-duration">Duration</label><input id="medicine-duration" name="duration" th:value="${prescription.duration}" placeholder="e.g. 7 days" required></div>
+                <div class="field full"><label for="medicine-instructions">Instructions <span class="optional">· optional</span></label><textarea id="medicine-instructions" name="instructions" th:text="${prescription.instructions}" placeholder="Timing, food guidance or other directions"></textarea></div>
+            </div>
+            <div class="form-actions"><button type="submit" th:text="${prescription.id == null ? 'Save prescription' : 'Save changes'}">Save prescription</button><a class="button button-secondary" th:if="${prescription.id != null}" th:href="@{/prescriptions}">Cancel</a><p class="form-note">Confirm dosage and directions with the prescribing clinician.</p></div>
+        </form>
+    </section>
+    <section class="panel panel--flush reveal" id="prescription-list">
+        <div class="table-toolbar"><div class="table-toolbar__title"><h2>Prescription history</h2><p><span th:text="${#lists.size(prescriptions)}">0</span> medication plans</p></div><label class="table-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" data-table-search="#prescriptions-table" aria-label="Search prescriptions" placeholder="Search medications…"></label></div>
+        <div class="table-wrap"><table id="prescriptions-table"><thead><tr><th>Prescription</th><th>Patient</th><th>Doctor</th><th>Visit</th><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th><th>Actions</th></tr></thead><tbody>
+            <tr th:each="prescription : ${prescriptions}" data-row><td class="table-id" th:text="${'#' + prescription.id}">#1</td><td th:text="${'Patient #' + prescription.patientId}">Patient #1</td><td th:text="${'Doctor #' + prescription.doctorId}">Doctor #1</td><td th:text="${'Visit #' + prescription.appointmentId}">Visit #1</td><td class="table-primary" th:text="${prescription.medicineName}">Medicine</td><td th:text="${prescription.dosage}">Dosage</td><td th:text="${prescription.frequency}">Frequency</td><td th:text="${prescription.duration}">Duration</td><td th:text="${prescription.instructions}">—</td><td><div class="table-actions"><a class="button button-link" th:href="@{/prescriptions(edit=${prescription.id})}">Edit</a><form th:action="@{/prescriptions/delete/{id}(id=${prescription.id})}" method="post"><button class="button-danger" type="submit" onclick="return confirm('Delete this prescription?')">Delete</button></form></div></td></tr>
+            <tr th:if="${#lists.isEmpty(prescriptions)}"><td colspan="10"><div class="empty-state"><div><strong>No prescriptions yet</strong><span>Medication plans you create will be listed here.</span></div></div></td></tr>
+        </tbody></table></div>
+    </section>
+    <footer class="page-footer"><span>MediSium · Medication plans</span><a href="#prescription-form">Create a prescription</a></footer>
+</main></div>
+<div th:replace="~{fragments/navigation :: utilities}"></div>
+</body></html>
