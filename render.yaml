@@ -1,0 +1,123 @@
+# Render Free Tier deployment configuration for MediSium
+# Deploy: connect this repo to Render and it will auto-detect this file
+# Free tier: 512 MB RAM, 0.1 CPU, blocked SMTP ports (25/465/587)
+
+services:
+  - type: web
+    name: medisium
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: Dockerfile
+    healthCheckPath: /health
+    envVars:
+      # Required: Database (Neon PostgreSQL)
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+        # Example: jdbc:postgresql://ep-xxx.us-east-1.aws.neon.tech/medisium?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: MEDISIUM_DB_PASSWORD
+        sync: false
+      - key: SPRING_DATASOURCE_MAXIMUM_POOL_SIZE
+        value: "5"
+      - key: SPRING_DATASOURCE_MINIMUM_IDLE
+        value: "1"
+
+      # Required: Spring profile
+      - key: SPRING_PROFILES_ACTIVE
+        value: "prod"
+
+      # Required: Server port (Render injects PORT automatically)
+      - key: PORT
+        value: "8081"
+
+      # Required: Admin bootstrap credentials (set on first deploy only)
+      - key: MEDISIUM_HOSPITAL_USERNAME
+        value: "admin"
+      - key: MEDISIUM_HOSPITAL_PASSWORD
+        sync: false
+        # Generate a strong password (12+ chars): openssl rand -base64 18
+      - key: MEDISIUM_ADMIN_EMAIL
+        sync: false
+      - key: MEDISIUM_BOOTSTRAP_ENABLED
+        value: "true"
+        # Set to "false" after first successful deploy
+
+      # Required: Demo user credentials (optional, for testing)
+      - key: MEDISIUM_PATIENT_USERNAME
+        value: "patient"
+      - key: MEDISIUM_PATIENT_PASSWORD
+        sync: false
+      - key: MEDISIUM_PATIENT_EMAIL
+        sync: false
+      - key: MEDISIUM_DOCTOR_USERNAME
+        value: "doctor"
+      - key: MEDISIUM_DOCTOR_PASSWORD
+        sync: false
+      - key: MEDISIUM_DOCTOR_EMAIL
+        sync: false
+      - key: MEDISIUM_RECEPTIONIST_USERNAME
+        value: "receptionist"
+      - key: MEDISIUM_RECEPTIONIST_PASSWORD
+        sync: false
+      - key: MEDISIUM_RECEPTIONIST_EMAIL
+        sync: false
+
+      # OTP Configuration
+      - key: MEDISIUM_OTP_CONSOLE_ENABLED
+        value: "false"
+      - key: MEDISIUM_OTP_EMAIL_ENABLED
+        value: "true"
+      - key: MEDISIUM_OTP_FROM
+        sync: false
+        # Example: noreply@yourdomain.com (must be verified in Brevo)
+
+      # Email: Gmail SMTP (BLOCKED on Render Free Tier - ports 25/465/587)
+      # These will fail on free tier; Brevo is used instead
+      - key: MEDISIUM_MAIL_HOST
+        value: "smtp.gmail.com"
+      - key: MEDISIUM_MAIL_PORT
+        value: "587"
+      - key: MEDISIUM_MAIL_USERNAME
+        sync: false
+      - key: MEDISIUM_MAIL_PASSWORD
+        sync: false
+      - key: MEDISIUM_MAIL_SMTP_AUTH
+        value: "true"
+      - key: MEDISIUM_MAIL_SMTP_STARTTLS
+        value: "true"
+
+      # Email: Brevo (Sendinblue) REST API - WORKS on Render Free Tier (port 443)
+      # Get API key from https://app.brevo.com/settings/keys
+      - key: BREVO_API_KEY
+        sync: false
+        # Example: xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+        # Same as MEDISIUM_OTP_FROM
+      - key: BREVO_SENDER_NAME
+        value: "MediSium"
+
+      # n8n Integration (optional)
+      - key: MEDISIUM_N8N_ENABLED
+        value: "false"
+      - key: MEDISIUM_N8N_URL
+        sync: false
+      - key: MEDISIUM_N8N_SECRET
+        sync: false
+
+      # Security
+      - key: SERVER_SERVLET_SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SERVER_SERVLET_SESSION_COOKIE_SAME_SITE
+        value: "lax"
+
+    # Auto-deploy on push to main
+    autoDeploy: true
+
+# Optional: PostgreSQL database (if using Render's managed Postgres instead of Neon)
+# databases:
+#   - name: medisium-db
+#     plan: free
+#     ipAllowList: []

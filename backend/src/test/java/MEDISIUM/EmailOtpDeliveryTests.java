@@ -33,7 +33,7 @@ class EmailOtpDeliveryTests {
         beans.addBean("mailSender", sender);
 
         DevelopmentOtpDelivery delivery = new DevelopmentOtpDelivery(false, "default", true,
-                "no-reply@medisium.test", users, beans.getBeanProvider(JavaMailSender.class));
+                "no-reply@medisium.test", users, beans.getBeanProvider(JavaMailSender.class), mock(BrevoOtpDelivery.class));
         ReflectionTestUtils.setField(delivery, "smtpHost", "mail.dev.local");
         ReflectionTestUtils.setField(delivery, "smtpUsername", "unit-test-user");
         ReflectionTestUtils.setField(delivery, "smtpPassword", "UnitTestPassword123");
@@ -60,7 +60,7 @@ class EmailOtpDeliveryTests {
         beans.addBean("mailSender", sender);
 
         DevelopmentOtpDelivery delivery = new DevelopmentOtpDelivery(false, "default", true,
-                "no-reply@medisium.test", users, beans.getBeanProvider(JavaMailSender.class));
+                "no-reply@medisium.test", users, beans.getBeanProvider(JavaMailSender.class), mock(BrevoOtpDelivery.class));
         ReflectionTestUtils.setField(delivery, "smtpHost", "mail.dev.local");
         ReflectionTestUtils.setField(delivery, "smtpUsername", "unit-test-user");
         ReflectionTestUtils.setField(delivery, "smtpPassword", "UnitTestPassword123");
@@ -86,7 +86,7 @@ class EmailOtpDeliveryTests {
         StaticListableBeanFactory beans = new StaticListableBeanFactory();
         beans.addBean("mailSender", sender);
         DevelopmentOtpDelivery delivery = new DevelopmentOtpDelivery(false, "prod", true,
-                "no-reply@example.invalid", users, beans.getBeanProvider(JavaMailSender.class));
+                "no-reply@example.invalid", users, beans.getBeanProvider(JavaMailSender.class), mock(BrevoOtpDelivery.class));
 
         IllegalStateException error = assertThrows(IllegalStateException.class,
                 delivery::validateProductionConfiguration);
@@ -102,7 +102,7 @@ class EmailOtpDeliveryTests {
         StaticListableBeanFactory beans = new StaticListableBeanFactory();
         beans.addBean("mailSender", sender);
         DevelopmentOtpDelivery delivery = new DevelopmentOtpDelivery(false, "prod", true,
-                "no-reply@medisium.test", users, beans.getBeanProvider(JavaMailSender.class));
+                "no-reply@medisium.test", users, beans.getBeanProvider(JavaMailSender.class), mock(BrevoOtpDelivery.class));
         ReflectionTestUtils.setField(delivery, "smtpHost", "mail.dev.local");
         ReflectionTestUtils.setField(delivery, "smtpUsername", "unit-test-user");
         ReflectionTestUtils.setField(delivery, "smtpPassword", "UnitTestPassword123");

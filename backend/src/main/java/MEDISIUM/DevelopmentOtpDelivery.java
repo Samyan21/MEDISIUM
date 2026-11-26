@@ -20,7 +20,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
-/** Sends OTPs through SMTP when enabled, with an opt-in local console delivery mode. */
+/** Sends OTPs through SMTP when enabled, with Brevo REST API fallback and opt-in local console delivery mode. */
 @Component
 public class DevelopmentOtpDelivery implements OtpDelivery {
     private static final Logger logger = LoggerFactory.getLogger(DevelopmentOtpDelivery.class);
@@ -31,6 +31,7 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
     private final String fromAddress;
     private final ApplicationUserRepository users;
     private final JavaMailSender mailSender;
+    private final BrevoOtpDelivery brevoDelivery;
 
     @Value("${spring.mail.host:}")
     private String smtpHost;
@@ -47,7 +48,8 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
             @Value("${medisium.otp.email-enabled:false}") boolean emailEnabled,
             @Value("${medisium.otp.from:}") String fromAddress,
             ApplicationUserRepository users,
-            ObjectProvider<JavaMailSender> mailSenders) {
+            ObjectProvider<JavaMailSender> mailSenders,
+            BrevoOtpDelivery brevoDelivery) {
         this.consoleEnabled = consoleEnabled;
         String normalizedProfiles = activeProfiles == null ? "" : activeProfiles;
         this.productionProfile = Arrays.stream(normalizedProfiles.split(","))
@@ -58,13 +60,14 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
         this.fromAddress = fromAddress;
         this.users = users;
         this.mailSender = mailSenders.getIfAvailable();
+        this.brevoDelivery = brevoDelivery;
     }
 
     @PostConstruct
     void validateProductionConfiguration() {
-        if (productionProfile && !emailTransportConfigured()) {
+        if (productionProfile && !emailTransportConfigured() && !brevoDelivery.isEnabled()) {
             throw new IllegalStateException(
-                    "Production OTP requires a valid MEDISIUM_OTP_FROM, MEDISIUM_MAIL_HOST, and authenticated SMTP credentials when SMTP authentication is enabled");
+                    "Production OTP requires a valid email transport. Configure MEDISIUM_OTP_FROM, MEDISIUM_MAIL_HOST, and authenticated SMTP credentials, OR set BREVO_API_KEY for REST API delivery.");
         }
     }
 
@@ -74,9 +77,21 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
             deliverByEmail(username, code);
             return;
         }
+        if (brevoDelivery.isEnabled()) {
+            // Try Brevo REST API delivery
+            String recipient = users.findByUsernameIgnoreCase(username)
+                    .map(ApplicationUser::getEmail)
+                    .orElse(null);
+            if (recipient != null && !recipient.isBlank()) {
+                if (brevoDelivery.sendOtp(recipient, code)) {
+                    return;
+                }
+                logger.warn("Brevo delivery failed, falling back to console");
+            }
+        }
         if (!isConsoleEnabled()) {
             throw new IllegalStateException(
-                    "OTP delivery is not configured. Configure SMTP for email or enable local console delivery for development.");
+                    "OTP delivery is not configured. Configure SMTP for email, set BREVO_API_KEY for REST API, or enable local console delivery for development.");
         }
         logger.info("Development-only MediSium verification code for user {}: {} (expires in 5 minutes)", username, code);
 
@@ -94,20 +109,32 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
 
     @Override
     public boolean isConsoleEnabled() {
-        return consoleEnabled && !emailEnabled && !productionProfile;
+        return consoleEnabled && !emailEnabled && !brevoDelivery.isEnabled() && !productionProfile;
     }
 
     @Override
     public void deliverToEmailAddress(String emailAddress, String code) {
-        if (!emailEnabled || !emailTransportConfigured()) {
-            throw new IllegalStateException(
-                    "Email OTP is not configured. Configure a valid sender and SMTP transport before requesting a code.");
-        }
         if (!validEmailAddress(emailAddress) || isExampleAddress(emailAddress)
                 || (productionProfile && isNonDeliverableAddress(emailAddress))) {
             throw new IllegalStateException("Use a valid email address for verification.");
         }
-        sendEmail(emailAddress.trim(), code);
+
+        // Try SMTP first if configured
+        if (emailEnabled && emailTransportConfigured()) {
+            sendEmail(emailAddress.trim(), code);
+            return;
+        }
+
+        // Try Brevo REST API as fallback
+        if (brevoDelivery.isEnabled()) {
+            if (brevoDelivery.sendOtp(emailAddress.trim(), code)) {
+                return;
+            }
+            logger.warn("Brevo delivery failed for {}", emailAddress);
+        }
+
+        throw new IllegalStateException(
+                "Email OTP is not configured. Configure a valid sender and SMTP transport, or set BREVO_API_KEY for REST API delivery.");
     }
 
     private void deliverByEmail(String username, String code) {
@@ -145,12 +172,16 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
     }
 
     private boolean emailTransportConfigured() {
-        return emailEnabled && mailSender != null && !blank(smtpHost) && !isPlaceholder(smtpHost)
+        // Check if SMTP is configured
+        boolean smtpConfigured = emailEnabled && mailSender != null && !blank(smtpHost) && !isPlaceholder(smtpHost)
                 && validEmailAddress(fromAddress) && !isExampleAddress(fromAddress)
                 && (!productionProfile || !isNonDeliverableAddress(fromAddress))
                 && (!smtpAuthenticationRequired
                         || (!blank(smtpUsername) && !isPlaceholder(smtpUsername)
                                 && !blank(smtpPassword) && !isPlaceholder(smtpPassword)));
+
+        // Also consider Brevo as a valid transport
+        return smtpConfigured || brevoDelivery.isEnabled();
     }
 
     private boolean isNonDeliverableAddress(String value) {

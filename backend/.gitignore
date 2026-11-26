@@ -42,6 +42,8 @@ build/
 startup-error.txt
 *.tmp
 *.bak
+*.backup
+MASTER_CREDENTIALS.md
 
 ### OS ###
 .DS_Store

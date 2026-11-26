@@ -1,12 +1,14 @@
 package MEDISIUM;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.core.env.Environment;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
-import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -14,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -29,68 +30,85 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Profile("!test")
     public CsrfTokenRepository csrfTokenRepository() {
         return CookieCsrfTokenRepository.withHttpOnlyFalse();
     }
 
     @Bean
+    @Profile("test")
+    public CsrfTokenRepository testCsrfTokenRepository() {
+        // Use CookieCsrfTokenRepository in tests to avoid session migration issues with MockMvc
+        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    }
+
+    @Bean
     public AuthenticationSuccessHandler loginSuccessHandler(OtpChallengeService otpChallengeService) {
-        System.err.println(">>> CREATING LOGIN SUCCESS HANDLER BEAN");
-        return (request, response, authentication) -> {
-            System.err.println(">>> [TEST-DEBUG] LOGIN SUCCESS HANDLER CALLED for user: " + authentication.getName() + ", mode: " + request.getParameter("loginMode"));
-            String selectedMode = "patient".equalsIgnoreCase(request.getParameter("loginMode"))
-                    ? "patient"
-                    : "hospital";
-            boolean patientAccount = hasAuthority(authentication, "ROLE_PATIENT");
-            boolean hospitalAccount = hasAuthority(authentication, "ROLE_HOSPITAL")
-                    || hasAuthority(authentication, "ROLE_ADMIN")
-                    || hasAuthority(authentication, "ROLE_DOCTOR")
-                    || hasAuthority(authentication, "ROLE_RECEPTIONIST");
-            boolean modeMatchesAccount = patientAccount && "patient".equals(selectedMode)
-                    || hospitalAccount && "hospital".equals(selectedMode);
+        return new SimpleUrlAuthenticationSuccessHandler() {
+            @Override
+            protected String determineTargetUrl(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+                System.err.println(">>> [TEST-DEBUG] DETERMINE TARGET URL for user: " + authentication.getName() + ", mode: " + request.getParameter("loginMode"));
+                String selectedMode = "patient".equalsIgnoreCase(request.getParameter("loginMode"))
+                        ? "patient"
+                        : "hospital";
+                boolean patientAccount = hasAuthority(authentication, "ROLE_PATIENT");
+                boolean hospitalAccount = hasAuthority(authentication, "ROLE_HOSPITAL")
+                        || hasAuthority(authentication, "ROLE_ADMIN")
+                        || hasAuthority(authentication, "ROLE_DOCTOR")
+                        || hasAuthority(authentication, "ROLE_RECEPTIONIST");
+                boolean modeMatchesAccount = patientAccount && "patient".equals(selectedMode)
+                        || hospitalAccount && "hospital".equals(selectedMode);
 
-            System.err.println(">>> [TEST-DEBUG] patientAccount=" + patientAccount + ", hospitalAccount=" + hospitalAccount + ", selectedMode=" + selectedMode + ", modeMatchesAccount=" + modeMatchesAccount + ", authorities=" + authentication.getAuthorities());
+                System.err.println(">>> [TEST-DEBUG] patientAccount=" + patientAccount + ", hospitalAccount=" + hospitalAccount + ", selectedMode=" + selectedMode + ", modeMatchesAccount=" + modeMatchesAccount + ", authorities=" + authentication.getAuthorities());
 
-            if (modeMatchesAccount) {
-                // Create a new session for the OTP challenge. Spring Security's SessionManagementFilter
-                // will migrate this session to a new ID after authentication (session fixation protection),
-                // preserving the challenge attributes.
-                HttpSession session = request.getSession(true);
-                session.setMaxInactiveInterval(300); // 5 minutes for OTP challenge
+                if (modeMatchesAccount) {
+                    // Use the existing session (not create a new one). Spring Security's SessionManagementFilter
+                    // runs after authentication and will migrate this session to a new ID (session fixation protection),
+                    // preserving the challenge attributes we set here.
+                    HttpSession session = request.getSession();
+                    session.setMaxInactiveInterval(300); // 5 minutes for OTP challenge
 
-                try {
-                    otpChallengeService.issue(session, authentication);
-
-                    // Use sendRedirect which commits the response, preventing later filters from overriding it
-                    String redirectUrl = request.getContextPath() + "/verify-otp";
-                    System.err.println(">>> DEBUG: Sending redirect to: " + redirectUrl);
-                    response.sendRedirect(redirectUrl);
-                } catch (IllegalStateException deliveryUnavailable) {
-                    session.invalidate();
-                    response.sendRedirect(request.getContextPath() + "/login?otpUnavailable");
-                } catch (Exception e) {
-                    // Catch any other exception to prevent it from being converted to a redirect to login
-                    session.invalidate();
-                    response.sendRedirect(request.getContextPath() + "/login?error=otpIssueFailed");
-                    e.printStackTrace();
+                    try {
+                        otpChallengeService.issue(session, authentication);
+                        String redirectUrl = request.getContextPath() + "/verify-otp";
+                        System.err.println(">>> DEBUG: Redirecting to: " + redirectUrl);
+                        return redirectUrl;
+                    } catch (IllegalStateException deliveryUnavailable) {
+                        session.invalidate();
+                        return request.getContextPath() + "/login?otpUnavailable";
+                    } catch (Exception e) {
+                        session.invalidate();
+                        e.printStackTrace();
+                        return request.getContextPath() + "/login?error=otpIssueFailed";
+                    }
                 }
-                return;
+
+                // A valid account submitted through the other portal must not retain an authenticated session.
+                SecurityContextHolder.clearContext();
+                HttpSession session = request.getSession(false);
+                if (session != null) {
+                    session.invalidate();
+                }
+                return request.getContextPath() + "/login?error&mode=" + selectedMode;
             }
 
-            // A valid account submitted through the other portal must not retain an authenticated session.
-            SecurityContextHolder.clearContext();
-            HttpSession session = request.getSession(false);
-            if (session != null) {
-                session.invalidate();
+            @Override
+            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws jakarta.servlet.ServletException, java.io.IOException {
+                // Bypass the request cache check in SavedRequestAwareAuthenticationSuccessHandler
+                // and always redirect to the determined target URL.
+                // This ensures consistent redirect behavior in MockMvc tests.
+                String targetUrl = determineTargetUrl(request, response, authentication);
+                getRedirectStrategy().sendRedirect(request, response, targetUrl);
             }
-            response.sendRedirect(request.getContextPath() + "/login?error&mode=" + selectedMode);
         };
     }
 
     @Bean
     public AuthenticationFailureHandler loginFailureHandler() {
         return (request, response, exception) -> {
-            response.sendRedirect(request.getContextPath() + "/login?error");
+            response.setStatus(HttpServletResponse.SC_FOUND);
+            response.setHeader("Location", request.getContextPath() + "/login?error");
+            response.flushBuffer();
         };
     }
 
