@@ -1,0 +1,123 @@
+{
+  "name": "MediSium - Appointment Confirmation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment-created",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "medisium-appointment-created"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\nconst payload = input.body && typeof input.body === 'object' ? input.body : input;\nconst requiredStrings = ['appointmentDate', 'appointmentTime', 'reason', 'patientName', 'patientEmail', 'doctorName', 'doctorSpecialization', 'fromEmail'];\nconst errors = [];\nfor (const field of ['appointmentId', 'patientId', 'doctorId']) {\n  if (!Number.isSafeInteger(payload[field]) || payload[field] < 1) errors.push(field + ' must be a positive integer');\n}\nfor (const field of requiredStrings) {\n  if (typeof payload[field] !== 'string' || payload[field].trim() === '') errors.push(field + ' is required');\n}\nif (typeof payload.appointmentDate === 'string' && !/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.appointmentDate)) errors.push('appointmentDate must use YYYY-MM-DD');\nif (typeof payload.appointmentTime === 'string' && !/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(payload.appointmentTime)) errors.push('appointmentTime must use HH:MM');\nif (typeof payload.patientEmail === 'string' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.patientEmail)) errors.push('patientEmail is invalid');\nif (typeof payload.fromEmail === 'string' && !/^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+$/.test(payload.fromEmail.replace(/^.*<([^<>]+)>.*$/, '$1').trim())) errors.push('fromEmail must contain a valid email address');\nif (typeof payload.reason === 'string' && payload.reason.length > 1000) errors.push('reason is too long');\nif (errors.length) return [{ json: { valid: false, response: { success: false, errors } } }];\nreturn [{ json: { valid: true, payload } }];"
+      },
+      "name": "Validate Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            { "id": "payload-valid", "leftValue": "={{ $json.valid }}", "rightValue": true, "operator": { "type": "boolean", "operation": "equals" } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Payload Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": { "responseCode": 400 }
+      },
+      "name": "Reject Invalid Payload",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [900, 480]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const p = $json.payload;\nconst escapeHtml = (value) => String(value ?? '').replace(/[&<>\\\"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\\\"': '&quot;', \"'\": '&#39;' })[character]);\nconst patient = escapeHtml(p.patientName);\nconst doctor = escapeHtml(p.doctorName);\nconst specialization = escapeHtml(p.doctorSpecialization);\nconst date = escapeHtml(p.appointmentDate);\nconst time = escapeHtml(p.appointmentTime);\nconst reason = escapeHtml(p.reason);\nreturn [{ json: { ...p, emailSubject: 'Appointment Confirmation - MediSium', emailText: `Dear ${p.patientName},\\n\\nYour appointment at MediSium Hospital is confirmed.\\nDate: ${p.appointmentDate}\\nTime: ${p.appointmentTime}\\nDoctor: ${p.doctorName} (${p.doctorSpecialization})\\nReason: ${p.reason}\\n\\nPlease arrive 15 minutes early.`, emailHtml: `<main style=\\\"font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#213b35\\\"><h1 style=\\\"background:#21483d;color:white;padding:20px\\\">Appointment confirmed</h1><p>Dear ${patient},</p><p>Your appointment at MediSium Hospital is confirmed.</p><ul><li><b>Date:</b> ${date}</li><li><b>Time:</b> ${time}</li><li><b>Doctor:</b> ${doctor} (${specialization})</li><li><b>Reason:</b> ${reason}</li></ul><p>Please arrive 15 minutes early.</p><p>MediSium Hospital</p></main>` } }];"
+      },
+      "name": "Prepare Confirmation Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 220]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.fromEmail }}",
+        "toEmail": "={{ $json.patientEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "emailFormat": "both",
+        "text": "={{ $json.emailText }}",
+        "html": "={{ $json.emailHtml }}",
+        "options": { "appendAttribution": false }
+      },
+      "name": "Send Confirmation Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1120, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const p = $('Prepare Confirmation Email').first().json;\nreturn [{ json: { success: true, emailSent: true, appointmentId: p.appointmentId, timestamp: new Date().toISOString() } }];"
+      },
+      "name": "Build Success Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": { "responseCode": 200 }
+      },
+      "name": "Return Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [1560, 220]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Validate Payload", "type": "main", "index": 0 }]] },
+    "Validate Payload": { "main": [[{ "node": "Payload Valid?", "type": "main", "index": 0 }]] },
+    "Payload Valid?": {
+      "main": [
+        [{ "node": "Prepare Confirmation Email", "type": "main", "index": 0 }],
+        [{ "node": "Reject Invalid Payload", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare Confirmation Email": { "main": [[{ "node": "Send Confirmation Email", "type": "main", "index": 0 }]] },
+    "Send Confirmation Email": { "main": [[{ "node": "Build Success Response", "type": "main", "index": 0 }]] },
+    "Build Success Response": { "main": [[{ "node": "Return Success", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "executionTimeout": 60 },
+  "versionId": "",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}
