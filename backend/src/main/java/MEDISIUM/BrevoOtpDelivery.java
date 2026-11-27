@@ -5,9 +5,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.time.Year;
 import java.util.HashMap;
@@ -85,6 +87,12 @@ public class BrevoOtpDelivery {
             logger.info("OTP sent via Brevo API to {}", maskEmail(recipientEmail));
             return true;
 
+        } catch (RestClientResponseException e) {
+            HttpStatusCode statusCode = e.getStatusCode();
+            String responseBody = e.getResponseBodyAsString();
+            logger.error("Brevo API returned non-2xx status {} for {}: Response body: {}",
+                    statusCode, maskEmail(recipientEmail), responseBody);
+            return false;
         } catch (Exception e) {
             logger.error("Failed to send OTP via Brevo API to {}: {}", maskEmail(recipientEmail), e.getMessage());
             return false;

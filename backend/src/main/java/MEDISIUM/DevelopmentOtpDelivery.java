@@ -71,8 +71,22 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
         }
     }
 
+    /**
+     * Check if we should use Brevo exclusively (prod profile with Brevo enabled).
+     * In this case, we never fall back to SMTP even if SMTP appears configured.
+     */
+    private boolean useBrevoExclusively() {
+        return productionProfile && brevoDelivery.isEnabled();
+    }
+
     @Override
     public void deliver(String username, String code) {
+        // In prod with Brevo enabled, use Brevo exclusively - no SMTP fallback
+        if (useBrevoExclusively()) {
+            deliverViaBrevo(username, code);
+            return;
+        }
+
         if (emailEnabled) {
             deliverByEmail(username, code);
             return;
@@ -107,6 +121,22 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
         }
     }
 
+    /**
+     * Deliver OTP via Brevo exclusively (used in prod when Brevo is configured).
+     * Throws exception if Brevo fails - no fallback to SMTP or console.
+     */
+    private void deliverViaBrevo(String username, String code) {
+        String recipient = users.findByUsernameIgnoreCase(username)
+                .map(ApplicationUser::getEmail)
+                .orElse(null);
+        if (recipient == null || recipient.isBlank()) {
+            throw new IllegalStateException("User has no email address configured for Brevo OTP delivery");
+        }
+        if (!brevoDelivery.sendOtp(recipient, code)) {
+            throw new IllegalStateException("Brevo OTP delivery failed for user " + username);
+        }
+    }
+
     @Override
     public boolean isConsoleEnabled() {
         return consoleEnabled && !emailEnabled && !brevoDelivery.isEnabled() && !productionProfile;
@@ -117,6 +147,14 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
         if (!validEmailAddress(emailAddress) || isExampleAddress(emailAddress)
                 || (productionProfile && isNonDeliverableAddress(emailAddress))) {
             throw new IllegalStateException("Use a valid email address for verification.");
+        }
+
+        // In prod with Brevo enabled, use Brevo exclusively - no SMTP fallback
+        if (useBrevoExclusively()) {
+            if (brevoDelivery.sendOtp(emailAddress.trim(), code)) {
+                return;
+            }
+            throw new IllegalStateException("Brevo OTP delivery failed for " + emailAddress);
         }
 
         // Try SMTP first if configured
