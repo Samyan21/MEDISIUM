@@ -103,6 +103,14 @@ public class BrevoOtpDelivery {
         return enabled;
     }
 
+    /**
+     * Get the API key for logging purposes (will be masked by caller).
+     * Only returns the key if enabled, otherwise returns null.
+     */
+    public String getApiKeyForLogging() {
+        return enabled ? apiKey : null;
+    }
+
     private String buildPlainText(String code) {
         return """
                 MediSium verification code

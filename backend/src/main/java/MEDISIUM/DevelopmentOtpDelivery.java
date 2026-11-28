@@ -65,10 +65,38 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
 
     @PostConstruct
     void validateProductionConfiguration() {
+        logBrevoStatus();
         if (productionProfile && !emailTransportConfigured() && !brevoDelivery.isEnabled()) {
             throw new IllegalStateException(
                     "Production OTP requires a valid email transport. Configure MEDISIUM_OTP_FROM, MEDISIUM_MAIL_HOST, and authenticated SMTP credentials, OR set BREVO_API_KEY for REST API delivery.");
         }
+    }
+
+    private void logBrevoStatus() {
+        boolean brevoConfigured = brevoDelivery.isEnabled();
+        String maskedApiKey = brevoConfigured ? maskApiKey(brevoDelivery.getApiKeyForLogging()) : "not set";
+        logger.info("Brevo OTP delivery: {} (BREVO_API_KEY: {})", brevoConfigured ? "ACTIVE" : "INACTIVE", maskedApiKey);
+        if (productionProfile) {
+            logger.info("Production profile detected. OTP delivery mode: {}",
+                    brevoConfigured ? "Brevo REST API (port 443)" : (smtpConfigured() ? "SMTP" : "CONSOLE (dev only)"));
+        }
+    }
+
+    private String maskApiKey(String apiKey) {
+        if (apiKey == null || apiKey.length() < 8) return "***";
+        return apiKey.substring(0, 4) + "***" + apiKey.substring(apiKey.length() - 4);
+    }
+
+    /**
+     * Check if SMTP transport is configured (for logging purposes).
+     */
+    private boolean smtpConfigured() {
+        return mailSender != null && !blank(smtpHost) && !isPlaceholder(smtpHost)
+                && validEmailAddress(fromAddress) && !isExampleAddress(fromAddress)
+                && (!productionProfile || !isNonDeliverableAddress(fromAddress))
+                && (!smtpAuthenticationRequired
+                        || (!blank(smtpUsername) && !isPlaceholder(smtpUsername)
+                                && !blank(smtpPassword) && !isPlaceholder(smtpPassword)));
     }
 
     /**
@@ -79,10 +107,24 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
         return productionProfile && brevoDelivery.isEnabled();
     }
 
+    /**
+     * Check if Brevo should be used for email delivery (when email is enabled and Brevo is configured).
+     * This allows OTP delivery to work in prod without SMTP when BREVO_API_KEY is set.
+     */
+    private boolean useBrevoForEmail() {
+        return emailEnabled && brevoDelivery.isEnabled();
+    }
+
     @Override
     public void deliver(String username, String code) {
         // In prod with Brevo enabled, use Brevo exclusively - no SMTP fallback
         if (useBrevoExclusively()) {
+            deliverViaBrevo(username, code);
+            return;
+        }
+
+        // When email delivery is enabled and Brevo is configured, use Brevo (works in prod without SMTP)
+        if (useBrevoForEmail()) {
             deliverViaBrevo(username, code);
             return;
         }
@@ -151,6 +193,14 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
 
         // In prod with Brevo enabled, use Brevo exclusively - no SMTP fallback
         if (useBrevoExclusively()) {
+            if (brevoDelivery.sendOtp(emailAddress.trim(), code)) {
+                return;
+            }
+            throw new IllegalStateException("Brevo OTP delivery failed for " + emailAddress);
+        }
+
+        // When email delivery is enabled and Brevo is configured, use Brevo (works in prod without SMTP)
+        if (useBrevoForEmail()) {
             if (brevoDelivery.sendOtp(emailAddress.trim(), code)) {
                 return;
             }
