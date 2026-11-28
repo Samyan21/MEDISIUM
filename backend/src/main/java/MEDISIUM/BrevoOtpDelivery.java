@@ -39,10 +39,26 @@ public class BrevoOtpDelivery {
             @Value("${brevo.sender.name:MediSium}") String senderName) {
         // Check both Spring property and system environment variable for BREVO_API_KEY
         String envApiKey = System.getenv("BREVO_API_KEY");
-        this.apiKey = (apiKey != null && !apiKey.isBlank()) ? apiKey : envApiKey;
+        String rawKey = (apiKey != null && !apiKey.isBlank()) ? apiKey : envApiKey;
+        // Sanitize: trim whitespace and strip surrounding single/double quotes
+        this.apiKey = sanitizeApiKey(rawKey);
         this.apiUrl = apiUrl;
         this.senderEmail = senderEmail;
         this.senderName = senderName;
+    }
+
+    /**
+     * Sanitize API key by trimming whitespace and removing surrounding quotes.
+     */
+    private static String sanitizeApiKey(String key) {
+        if (key == null) return null;
+        String trimmed = key.trim();
+        // Strip surrounding single or double quotes
+        if ((trimmed.startsWith("\"") && trimmed.endsWith("\""))
+                || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1);
+        }
+        return trimmed;
     }
 
     @PostConstruct
@@ -51,13 +67,25 @@ public class BrevoOtpDelivery {
         if (enabled) {
             restClient = RestClient.builder()
                     .baseUrl(apiUrl)
-                    .defaultHeader(HttpHeaders.AUTHORIZATION, "api-key " + apiKey)
+                    // Brevo uses "api-key" header (NOT Authorization: Bearer)
+                    .defaultHeader("api-key", apiKey)
                     .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                     .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
                     .build();
-            logger.info("Brevo OTP delivery enabled (REST API over port 443)");
+            logApiKeyInfo("Brevo OTP delivery enabled (REST API over port 443)");
         } else {
             logger.info("Brevo OTP delivery disabled (no BREVO_API_KEY configured)");
+        }
+    }
+
+    private void logApiKeyInfo(String message) {
+        if (apiKey != null && !apiKey.isBlank()) {
+            int len = apiKey.length();
+            String prefix = len >= 4 ? apiKey.substring(0, 4) : "***";
+            String suffix = len >= 4 ? apiKey.substring(len - 4) : "***";
+            logger.info("{} | keyLen={} prefix={} suffix={}", message, len, prefix, suffix);
+        } else {
+            logger.info(message);
         }
     }
 
@@ -80,6 +108,12 @@ public class BrevoOtpDelivery {
             payload.put("subject", "MediSium verification code");
             payload.put("textContent", buildPlainText(code));
             payload.put("htmlContent", buildHtmlText(code));
+
+            // Log masked key info on each send for debugging
+            int len = apiKey.length();
+            String prefix = len >= 4 ? apiKey.substring(0, 4) : "***";
+            String suffix = len >= 4 ? apiKey.substring(len - 4) : "***";
+            logger.debug("Sending OTP via Brevo | keyLen={} prefix={} suffix={}", len, prefix, suffix);
 
             restClient.post()
                     .body(payload)
