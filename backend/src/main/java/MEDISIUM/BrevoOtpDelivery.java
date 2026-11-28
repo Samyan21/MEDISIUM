@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * Sends OTP emails via Brevo (Sendinblue) REST API over HTTPS (port 443).
  * Used as fallback when SMTP ports are blocked (e.g., Render Free Tier).
- * Activated when BREVO_API_KEY environment variable is set.
+ * Activated when BREVO_API_KEY environment variable is set (checked via Spring property and System.getenv).
  */
 @Component
 public class BrevoOtpDelivery {
@@ -37,7 +37,9 @@ public class BrevoOtpDelivery {
             @Value("${brevo.api.url:https://api.brevo.com/v3/smtp/email}") String apiUrl,
             @Value("${brevo.sender.email:noreply@localhost}") String senderEmail,
             @Value("${brevo.sender.name:MediSium}") String senderName) {
-        this.apiKey = apiKey;
+        // Check both Spring property and system environment variable for BREVO_API_KEY
+        String envApiKey = System.getenv("BREVO_API_KEY");
+        this.apiKey = (apiKey != null && !apiKey.isBlank()) ? apiKey : envApiKey;
         this.apiUrl = apiUrl;
         this.senderEmail = senderEmail;
         this.senderName = senderName;
@@ -109,6 +111,13 @@ public class BrevoOtpDelivery {
      */
     public String getApiKeyForLogging() {
         return enabled ? apiKey : null;
+    }
+
+    /**
+     * Get the sender email for logging purposes.
+     */
+    public String getSenderEmail() {
+        return senderEmail;
     }
 
     private String buildPlainText(String code) {
