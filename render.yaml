@@ -41,8 +41,8 @@ services:
       - key: MEDISIUM_ADMIN_EMAIL
         sync: false
       - key: MEDISIUM_BOOTSTRAP_ENABLED
-        value: "true"
-        # Set to "false" after first successful deploy
+        value: "false"
+        # Set to "true" only for initial database seeding on first deploy
 
       # Required: Demo user credentials (optional, for testing)
       - key: MEDISIUM_PATIENT_USERNAME
