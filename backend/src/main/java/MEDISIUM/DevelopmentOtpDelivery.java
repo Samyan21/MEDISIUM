@@ -160,7 +160,7 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
             deliverByEmail(username, code);
             return;
         }
-        if (brevoDelivery.isEnabled()) {
+        if (brevoAvailable) {
             // Try Brevo REST API delivery
             String recipient = users.findByUsernameIgnoreCase(username)
                     .map(ApplicationUser::getEmail)
@@ -208,7 +208,7 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
 
     @Override
     public boolean isConsoleEnabled() {
-        return consoleEnabled && !emailEnabled && !brevoDelivery.isEnabled() && !productionProfile;
+        return consoleEnabled && !emailEnabled && !brevoAvailable && !productionProfile;
     }
 
     @Override
@@ -241,7 +241,7 @@ public class DevelopmentOtpDelivery implements OtpDelivery {
         }
 
         // Try Brevo REST API as fallback
-        if (brevoDelivery.isEnabled()) {
+        if (brevoAvailable) {
             if (brevoDelivery.sendOtp(emailAddress.trim(), code)) {
                 return;
             }
